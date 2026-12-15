@@ -1,84 +1,30 @@
 import { Game } from './core/Game.js';
 import { AssetLoader } from './core/AssetLoader.js';
-import { LoadingScreen } from './ui/LoadingScreen.js';
-import { Intro } from './ui/Intro.js';
-import { applyDom } from './core/i18n.js';
-import { Ambience } from './core/Ambience.js';
 
-function webglAvailable() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
-  } catch (e) {
-    return false;
-  }
+const $ = (id) => document.getElementById(id);
+const content = {
+ about:{title:'About Me',sub:'关于岛主 · A little introduction',html:`<div class="note-card"><strong>你好，欢迎来到我的小岛。</strong>这里是梁潇的个人数字空间。我希望把学习、科研、创作与生活中的灵感，整理成一座可以慢慢探索的小岛。</div><p>沿着小路走走，打开不同的小屋，就能认识我的经历、正在关注的方向，以及一路积累的作品。</p><p>这座岛还在持续建设中，新的故事会一点点添进来。</p>`},
+ research:{title:'Research Garden',sub:'科研花园 · Questions worth exploring',html:`<div class="note-card"><strong>植物科学与生命探索</strong>记录研究兴趣、课程学习、实验思考与阶段性成果。</div><div class="note-card"><strong>研究笔记</strong>这里将逐步整理文献阅读、研究方法、实验记录和学术写作。</div><p>目前先搭建内容入口，尚未添加未经核实的论文、课题或成果信息。</p>`},
+ projects:{title:'Project Workshop',sub:'项目工坊 · Ideas into things',html:`<div class="note-card"><strong>数字作品</strong>收纳网页、交互体验、创意工具与课程项目。</div><div class="note-card"><strong>进行中的想法</strong>把灵感拆成可实践的小步骤，让每个项目都有自己的展示空间。</div><p>项目详情和演示链接将在资料整理后逐项补充。</p>`},
+ skills:{title:'Skills Collection',sub:'技能收藏 · Tools in my backpack',html:`<div class="note-card"><strong>学习与研究</strong>资料检索、文献阅读、信息整理、科学表达。</div><div class="note-card"><strong>数字创作</strong>网页体验、视觉表达、内容设计与 AI 辅助工具。</div><p>这里展示的是内容框架，不代表已经核验的熟练度清单。</p>`},
+ gallery:{title:'Inspiration Gallery',sub:'灵感画廊 · Small moments, bright ideas',html:`<div class="note-card"><strong>岛屿灵感</strong>樱花、溪流、木桥、花园与温暖的小屋，是这座岛的视觉起点。</div><div class="note-card"><strong>作品与记录</strong>后续可以放入照片、插画、海报、演示文稿和视频。</div><p>画廊会优先展示真实作品，不用占位图片冒充个人成果。</p>`},
+ guide:{title:'Island Guide',sub:'游览指南 · Find your way around',html:`<div class="note-card"><strong>电脑</strong>W / A / S / D 移动角色；鼠标右键拖动旋转视角；滚轮缩放；靠近角色可按 E 互动。</div><div class="note-card"><strong>手机或平板</strong>使用屏幕左侧虚拟摇杆移动，右侧按钮进行互动。</div><p>右侧木牌可直接打开各个主题空间；左下角地图可以显示或隐藏。</p>`},
+ journal:{title:'Island Journal',sub:'岛屿手记 · Notes from the journey',html:`<div class="note-card"><strong>建岛日记 · 01</strong>先把一座小岛搭起来，再慢慢把真实的经历、作品与想法放进每一间小屋。</div><div class="note-card"><strong>下一步</strong>完善岛屿场景、个人资料、可进入的主题空间与作品展示。</div>`}}
+};
+function openPanel(key){const item=content[key];if(!item)return;$('panel-title').textContent=item.title;$('panel-subtitle').textContent=item.sub;$('panel-content').innerHTML=item.html;$('panel').classList.remove('hidden')}
+function closePanel(){$('panel').classList.add('hidden')}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();openPanel(b.dataset.open)}));
+$('panel-close').addEventListener('click',closePanel);$('panel').addEventListener('click',e=>{if(e.target===$('panel'))closePanel()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+$('map-button').addEventListener('click',()=>$('island-map').classList.toggle('map-hidden'));
+$('map-toggle').addEventListener('click',()=>$('island-map').classList.toggle('map-hidden'));
+$('home-view').addEventListener('click',()=>{if(window.__islandGame){window.__islandGame.player.position.set(0,0,6);window.__islandGame.player.group.position.copy(window.__islandGame.player.position);}});
+function webglAvailable(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch{return false}}
+async function boot(){
+ if(!webglAvailable()){$('loading').classList.add('hidden');$('fallback').classList.remove('hidden');return}
+ const loading=$('loading');const loader=new AssetLoader();loader.onProgress(f=>{$('progress-bar').style.width=Math.round(f*100)+'%';$('progress-label').textContent=Math.round(f*100)+'%'});
+ const models=await loader.loadOptional({hero:'assets/hero.glb',house1:'assets/house1.glb',house2:'assets/house2.glb',house3:'assets/house3.glb',tree1:'assets/tree1.glb',tree2:'assets/tree2.glb',grass:'assets/grass.glb',flowers:'assets/flowers.glb',bush:'assets/bush.glb',rock:'assets/rock.glb',mushroom:'assets/mushroom.glb',npc1:'assets/npc1.glb',npc2:'assets/npc2.glb',npc3:'assets/npc3.glb',npc4:'assets/npc4.glb',npc5:'assets/npc5.glb',enemy:'assets/skeleton.glb'});
+ const game=new Game($('game'),models);window.__islandGame=game;game.paused=false;game.start();
+ setTimeout(()=>{loading.classList.add('fade-out');setTimeout(()=>loading.classList.add('hidden'),550)},250);
 }
-
-async function boot() {
-  applyDom(); // fill [data-i18n] text (default English)
-  const loading = new LoadingScreen();
-
-  if (!webglAvailable()) {
-    document.getElementById('loading').classList.add('hidden');
-    document.getElementById('fallback').classList.remove('hidden');
-    return;
-  }
-
-  const loader = new AssetLoader();
-  loader.onProgress((f) => loading.setProgress(f));
-
-  // Real CC0 models (run `npm run fetch-assets` to download them). Any that are
-  // missing resolve to null and the game falls back to procedural placeholders.
-  const models = await loader.loadOptional({
-    hero: 'assets/hero.glb',
-    house1: 'assets/house1.glb',
-    house2: 'assets/house2.glb',
-    house3: 'assets/house3.glb',
-    tree1: 'assets/tree1.glb',
-    tree2: 'assets/tree2.glb',
-    grass: 'assets/grass.glb',
-    flowers: 'assets/flowers.glb',
-    bush: 'assets/bush.glb',
-    rock: 'assets/rock.glb',
-    mushroom: 'assets/mushroom.glb',
-    npc1: 'assets/npc1.glb',
-    npc2: 'assets/npc2.glb',
-    npc3: 'assets/npc3.glb',
-    npc4: 'assets/npc4.glb',
-    npc5: 'assets/npc5.glb',
-    enemy: 'assets/skeleton.glb',
-  });
-  loading.setProgress(1);
-
-  const canvas = document.getElementById('game');
-  const game = new Game(canvas, models);
-  game.paused = true; // gate input until the intro modal is dismissed
-  game.start();
-
-  // Small delay so the loading screen is perceptible and the first frame is ready.
-  setTimeout(() => loading.hide(), 400);
-
-  // Looping ambience; starts on the first user gesture (intro dismiss).
-  const ambience = new Ambience();
-
-  // Show the intro just as the loading screen fades, over the live scene.
-  const intro = new Intro();
-  setTimeout(() => intro.show(() => {
-    game.paused = false;
-    ambience.start();
-  }), 500);
-
-  // Escape opens the same modal as a pause menu ("Continuar").
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && !game.paused) {
-      game.paused = true;
-      ambience.pause();
-      intro.show(() => {
-        game.paused = false;
-        ambience.resume();
-      }, 'continue');
-    }
-  });
-}
-
-boot();
+boot().catch(err=>{console.error(err);$('loading').classList.add('hidden');$('fallback').classList.remove('hidden')});
