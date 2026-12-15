@@ -1,119 +1,30 @@
-<!DOCTYPE html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
-    <title>José Luis Castro · Desarrollador Freelance</title>
-    <link rel="stylesheet" href="/src/style.css" />
-  </head>
-  <body>
-    <div id="app">
-      <canvas id="game"></canvas>
-
-      <!-- Loading screen -->
-      <div id="loading" class="overlay">
-        <div class="loading-box">
-          <h1 class="loading-title" data-i18n="loading.title">Loading the island…</h1>
-          <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
-          <p id="progress-label" class="progress-label">0%</p>
-        </div>
-      </div>
-
-      <!-- WebGL fallback -->
-      <div id="fallback" class="overlay hidden">
-        <div class="loading-box">
-          <h1 class="loading-title" data-i18n="fallback.title">Your browser does not support WebGL</h1>
-          <p data-i18n="fallback.text">The 3D experience can't be shown. You can see my portfolio here:</p>
-          <p>
-            <a id="fallback-link" href="https://jluiscastro.com">jluiscastro.com</a>
-            &nbsp;·&nbsp;
-            <a href="mailto:joseluis.castro@happyandroids.com">joseluis.castro@happyandroids.com</a>
-          </p>
-        </div>
-      </div>
-
-      <!-- Intro modal (shown after loading) -->
-      <div id="intro" class="overlay hidden">
-        <div class="modal-card">
-          <div class="lang-switch">
-            <button class="lang-btn" data-lang="en">English</button>
-            <button class="lang-btn" data-lang="es">Español</button>
-          </div>
-          <h1 class="modal-title" data-i18n="intro.title">José Luis's Island</h1>
-          <p class="modal-about" data-i18n="intro.about">
-            Technical demo built with <strong>Three.js</strong> and <strong>Vite</strong>
-            that mimics a 3D game in the style of <em>Zelda: Breath of the Wild</em>. It
-            is the interactive portfolio of <strong>José Luis Castro</strong>: explore
-            the island, talk to the villagers and face the skeleton.
-          </p>
-          <div class="controls-block">
-            <div class="controls-col">
-              <h2 class="controls-head" data-i18n="intro.controls.desktop">Keyboard / Mouse</h2>
-              <ul class="controls-list">
-                <li><span class="key" data-i18n="key.wasd">WASD / Arrows</span> <span data-i18n="ctrl.move">Move</span></li>
-                <li><span class="key" data-i18n="key.wheel">Wheel</span> <span data-i18n="ctrl.zoom">Camera zoom</span></li>
-                <li><span class="key" data-i18n="key.rightBtn">Right button</span> <span data-i18n="ctrl.rotate">Rotate camera</span></li>
-                <li><span class="key" data-i18n="key.leftClick">Left click</span> <span data-i18n="ctrl.attack">Attack</span></li>
-                <li><span class="key" data-i18n="key.spaceE">Space / E</span> <span data-i18n="ctrl.talk">Talk</span></li>
-              </ul>
-            </div>
-            <div class="controls-col">
-              <h2 class="controls-head" data-i18n="intro.controls.mobile">Mobile</h2>
-              <ul class="controls-list">
-                <li><span class="key" data-i18n="key.joystick">Joystick</span> <span data-i18n="ctrl.joystick">Move</span></li>
-                <li><span class="key" data-i18n="key.buttonA">Button A</span> <span data-i18n="ctrl.actionBtn">Action / attack</span></li>
-              </ul>
-            </div>
-          </div>
-          <p class="modal-contact">
-            <span data-i18n="intro.contact">Contact:</span>
-            <a id="intro-email" href="mailto:joseluis.castro@happyandroids.com">joseluis.castro@happyandroids.com</a>
-          </p>
-          <p class="modal-contact">
-            <span data-i18n="intro.repo">Code:</span>
-            <a id="intro-repo" href="https://github.com/calambrenet/isle-portfolio-demo" target="_blank" rel="noopener">github.com/calambrenet/isle-portfolio-demo</a>
-          </p>
-          <button id="intro-start" class="respawn-btn" data-i18n="btn.start">Start</button>
-        </div>
-      </div>
-
-      <!-- Player energy (health) bar -->
-      <div id="hud" class="hud">
-        <div class="energy-label" data-i18n="hud.energy">Energy</div>
-        <div class="energy"><div id="energy-fill" class="energy-fill"></div></div>
-      </div>
-
-      <!-- Death overlay -->
-      <div id="death" class="overlay hidden">
-        <div class="loading-box">
-          <h1 class="loading-title" data-i18n="death.title">You have fallen…</h1>
-          <button id="respawn-btn" class="respawn-btn" data-i18n="btn.respawn">Respawn</button>
-        </div>
-      </div>
-
-      <!-- Interaction prompt -->
-      <div id="prompt" class="prompt hidden">
-        <span class="prompt-key" data-i18n="prompt.action">Action</span>
-        <span id="prompt-text" data-i18n="prompt.talk">Talk</span>
-      </div>
-
-      <!-- Dialogue box -->
-      <div id="dialogue" class="dialogue hidden">
-        <div class="dialogue-name" id="dialogue-name"></div>
-        <div class="dialogue-text" id="dialogue-text"></div>
-        <div class="dialogue-hint" id="dialogue-hint" data-i18n="dialogue.continue">▶ continue</div>
-      </div>
-
-      <!-- Touch controls (mounted only on touch devices) -->
-      <div id="touch-controls" class="touch-controls hidden">
-        <div id="joystick-zone" class="joystick-zone"></div>
-        <button id="action-button" class="action-button" aria-label="Acción">A</button>
-      </div>
-    </div>
-
-    <script type="module" src="/src/main.js"></script>
-  </body>
-</html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#83c9ed"><title>Circe Fei Island · 梁潇的童话岛屿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body><div id="app">
+<canvas id="game" aria-label="Circe Fei Island 3D interactive island"></canvas>
+<div id="loading" class="overlay"><div class="loading-box"><h1>正在整理岛上的花园…</h1><div class="progress"><div id="progress-bar" class="progress-bar"></div></div><p id="progress-label">0%</p></div></div>
+<div id="fallback" class="overlay hidden"><div class="loading-box"><h1>暂时无法启动 3D 场景</h1><p>请尝试使用最新版 Chrome 或 Edge 浏览器。</p></div></div>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Circe Fei Island 首页"><span class="brand-mark">✿</span><span><strong>Circe Fei Island</strong><small>梁潇的个人探索岛屿</small></span></a>
+  <div class="top-actions"><button class="round-btn" data-open="guide" aria-label="游览指南">？</button><button class="round-btn" data-open="journal" aria-label="岛屿手记">▤</button><a class="resume-btn" href="#about" data-open="about">♡ 认识岛主</a></div>
+</header>
+<div class="welcome-sign"><span>Welcome to</span><strong>Circe Fei Island ♡</strong><small>每一次探索，都有新的发现</small></div>
+<nav class="wood-nav" aria-label="岛屿区域">
+<button data-open="about"><i>☀</i><span>About Me</span><small>关于岛主</small></button>
+<button data-open="research"><i>🌷</i><span>Research</span><small>科研花园</small></button>
+<button data-open="projects"><i>🏡</i><span>Projects</span><small>项目工坊</small></button>
+<button data-open="skills"><i>✦</i><span>Skills</span><small>技能收藏</small></button>
+<button data-open="gallery"><i>🖼</i><span>Gallery</span><small>灵感画廊</small></button>
+</nav>
+<div class="island-map" id="island-map"><div class="map-title">我的小岛 <span>✦</span></div><div class="map-art"><span class="map-path"></span><b class="pin p1">⌂</b><b class="pin p2">✿</b><b class="pin p3">⚒</b><b class="pin p4">★</b><b class="map-you">♥</b></div><small>点击右侧木牌，开始探索</small></div>
+<div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 <span>·</span> 鼠标拖动旋转视角 <span>·</span> 滚轮缩放</div>
+<div class="bottom-actions"><button class="round-btn" id="map-toggle" aria-label="显示地图">⌖</button><button class="round-btn" id="home-view" aria-label="回到岛屿中心">⌂</button><button class="map-btn" id="map-button">▣　岛屿地图</button></div>
+<div class="modal-backdrop hidden" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title"><section class="island-panel"><button class="panel-close" id="panel-close" aria-label="关闭">×</button><div class="panel-kicker">CIRCE FEI ISLAND · FIELD NOTES</div><div class="panel-flower">✿</div><h2 id="panel-title">关于岛主</h2><p id="panel-subtitle" class="panel-subtitle"></p><div id="panel-content" class="panel-content"></div><div class="panel-footer">慢慢探索，岛上的故事会继续生长。 <span>♡</span></div></section></div>
+</div><script type="module" src="./src/main.js"></script></body></html>
