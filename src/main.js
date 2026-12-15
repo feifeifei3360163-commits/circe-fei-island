@@ -27,23 +27,35 @@ async function boot() {
   const loader = new AssetLoader();
   loader.onProgress((f) => loading.setProgress(f));
 
-  // Load authored, detailed 3D models from the MIT-licensed Holokat game-assets
-  // collection. Previously these paths pointed to files that were never shipped,
-  // so every request silently fell back to primitive placeholder geometry.
-  // Raw GitHub serves the original GLBs with CORS enabled; models remain optional
-  // so the island still opens if an external asset is temporarily unavailable.
+  // External GLB files are optional. Some browsers/networks finish downloading
+  // them but take a very long time to parse them, leaving the 100% screen stuck.
+  // Start the playable island after a short deadline with whatever models are
+  // already available; missing models use the built-in lightweight geometry.
   const asset = (name) => `https://raw.githubusercontent.com/holokat/game-assets/main/site/collections/farm/beach/optimized-glb/${name}`;
-  const models = await loader.loadOptional({
-    // Architecture: distinct storybook farm cottages rather than generated boxes.
+  const modelTask = loader.loadOptional({
     house1: asset('Cottage.glb'),
     house2: asset('Farmhouse.glb'),
     house3: asset('Mushroom-House.glb'),
-    // Island vegetation: flowering cherry, fruit trees, and authored flower beds.
     tree1: asset('crop-cherry-blossom-tree-stage-4-full-bloom.glb'),
     tree2: asset('crop-peach-tree-stage-4-fruiting.glb'),
     flowers: asset('Flower-beds.glb'),
     grass: asset('Wildflower-meadow.glb'),
+  }).catch((error) => {
+    console.warn('[assets] Optional models failed; starting with built-in models.', error);
+    return loader.models;
   });
+
+  let modelTimer;
+  const models = await Promise.race([
+    modelTask,
+    new Promise((resolve) => {
+      modelTimer = setTimeout(() => {
+        console.warn('[assets] Model loading deadline reached; starting island now.');
+        resolve(loader.models);
+      }, 8000);
+    }),
+  ]);
+  clearTimeout(modelTimer);
   loading.setProgress(1);
 
   const canvas = document.getElementById('game');
