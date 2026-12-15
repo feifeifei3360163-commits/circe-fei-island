@@ -27,6 +27,7 @@ export class Island {
     this.group.add(water);
 
     this._addTrees();
+    this._buildWelcomeScenery();
   }
 
   _buildTerrain() {
