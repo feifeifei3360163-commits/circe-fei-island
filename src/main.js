@@ -3,6 +3,7 @@ import { LoadingScreen } from './ui/LoadingScreen.js';
 import { Intro } from './ui/Intro.js';
 import { applyDom } from './core/i18n.js';
 import { Ambience } from './core/Ambience.js';
+import { IslandPortfolio } from './ui/IslandPortfolio.js';
 
 // Boot with procedural geometry only. The project already contains complete
 // placeholder world models; remote GLB downloads are deliberately not required
@@ -48,6 +49,7 @@ function boot() {
 
     const ambience = new Ambience();
     const intro = new Intro();
+    new IslandPortfolio({ ambience });
     setTimeout(() => intro.show(() => {
       game.paused = false;
       ambience.start();

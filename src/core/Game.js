@@ -14,6 +14,7 @@ import { Hud } from '../ui/Hud.js';
 import { CollisionDebug } from './CollisionDebug.js';
 import { TouchControls } from '../ui/TouchControls.js';
 import { NPCS } from '../data/npcs.js';
+import { RiverGarden } from '../world/RiverGarden.js';
 
 const INTERACT_RANGE = 2.6;
 const CAMERA_OFFSET = new THREE.Vector3(0, 9, 12);
@@ -39,8 +40,8 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xbfe3dd);
-    this.scene.fog = new THREE.Fog(0xbfe3dd, 40, 90);
+    this.scene.background = new THREE.Color(0x91cbed);
+    this.scene.fog = new THREE.Fog(0xc6e8f4, 58, 125);
 
     this.camera = new THREE.PerspectiveCamera(
       55,
@@ -178,6 +179,7 @@ export class Game {
     this.campfire = new Campfire(0, 0);
     this.farm = new Farm();
     this.worldLife = new WorldLife();
+    this.riverGarden = new RiverGarden();
     this.scene.add(
       this.island.group,
       this.village.group,
@@ -185,7 +187,8 @@ export class Game {
       this.campfire.group,
       this.campfire.light,
       this.farm.group,
-      this.worldLife.group
+      this.worldLife.group,
+      this.riverGarden.group
     );
     this.island.addLighting(this.scene);
 

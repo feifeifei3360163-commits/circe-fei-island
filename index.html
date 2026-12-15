@@ -114,7 +114,49 @@
       <!-- Touch controls (mounted only on touch devices) -->
       <div id="touch-controls" class="touch-controls hidden">
         <div id="joystick-zone" class="joystick-zone"></div>
-        <button id="action-button" class="action-button" aria-label="Acción">A</button>
+        <button id="action-button" class="action-button" aria-label="互动">A</button>
+      </div>
+
+      <!-- Circe Fei Island portfolio layer -->
+      <header class="island-topbar">
+        <a class="island-brand" href="#" aria-label="Circe Fei Island 首页">
+          <span class="brand-avatar">霏</span>
+          <span class="brand-copy"><strong>Circe Fei Island</strong><small>吴怡霏 · 个人数字岛屿</small></span>
+        </a>
+        <div class="topbar-actions">
+          <button class="icon-pill" id="help-open" aria-label="游览指南" title="游览指南">?</button>
+          <button class="icon-pill" id="sound-toggle" aria-label="环境音开关" title="环境音">♫</button>
+          <button class="resume-pill" data-open-section="about">认识岛主 <span>↗</span></button>
+        </div>
+      </header>
+
+      <div class="welcome-sign" aria-hidden="true">
+        <span>WELCOME TO</span><strong>Circe Fei Island ♡</strong>
+      </div>
+
+      <nav class="island-nav" aria-label="岛屿导航">
+        <button data-open-section="about"><span>☼</span><b>关于我</b><small>ABOUT ME</small></button>
+        <button data-open-section="research"><span>✿</span><b>研究小屋</b><small>RESEARCH</small></button>
+        <button data-open-section="projects"><span>⌂</span><b>项目工坊</b><small>PROJECTS</small></button>
+        <button data-open-section="skills"><span>✧</span><b>技能花园</b><small>SKILLS</small></button>
+        <button data-open-section="gallery"><span>▧</span><b>灵感画廊</b><small>GALLERY</small></button>
+      </nav>
+
+      <div class="island-footer">
+        <span class="explore-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · 鼠标拖动旋转 · 滚轮缩放</span>
+        <button id="map-open" class="map-pill">⌖ 岛屿地图</button>
+      </div>
+
+      <div id="portfolio-panel" class="portfolio-panel hidden" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+        <div class="panel-backdrop" data-panel-close></div>
+        <article class="panel-card">
+          <button class="panel-close" data-panel-close aria-label="关闭">×</button>
+          <div class="panel-kicker">CIRCE FEI ISLAND · <span id="panel-eyebrow">ISLAND JOURNAL</span></div>
+          <h2 id="panel-title">关于我</h2>
+          <p id="panel-intro" class="panel-intro"></p>
+          <div id="panel-content" class="panel-content"></div>
+          <div class="panel-bottom"><span>慢慢探索，岛屿会持续生长。</span><button data-panel-close>返回小岛 ↗</button></div>
+        </article>
       </div>
     </div>
 
