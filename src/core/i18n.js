@@ -1,9 +1,44 @@
 // Tiny two-language layer (English default). No persistence. Static text is marked
 // with data-i18n="key" in index.html and filled by applyDom(); JS-set text uses t(key).
 
-let lang = 'en';
+let lang = 'zh';
 
 const UI = {
+  zh: {
+    'loading.title': '正在加载小岛…',
+    'fallback.title': '浏览器暂不支持 WebGL',
+    'fallback.text': '暂时无法显示 3D 场景。',
+    'intro.title': 'Circe Fei Island',
+    'intro.about': '欢迎来到我的森系小岛！在这里探索森林、拜访村民、种植蔬菜，也别忘了保留一点勇气——岛屿另一侧还有战斗挑战。',
+    'intro.controls.desktop': '电脑操作',
+    'intro.controls.mobile': '平板 / 手机',
+    'ctrl.move': '移动角色',
+    'ctrl.zoom': '缩放镜头',
+    'ctrl.rotate': '旋转镜头',
+    'ctrl.attack': '攻击',
+    'ctrl.talk': '交谈 / 互动',
+    'ctrl.joystick': '移动',
+    'ctrl.actionBtn': '互动 / 攻击',
+    'key.wasd': 'WASD / 方向键',
+    'key.wheel': '鼠标滚轮',
+    'key.rightBtn': '鼠标右键拖动',
+    'key.leftClick': '鼠标左键',
+    'key.spaceE': '空格键 / E',
+    'key.joystick': '虚拟摇杆',
+    'key.buttonA': 'A 按钮',
+    'intro.contact': '岛主：',
+    'intro.repo': '项目代码：',
+    'btn.start': '进入小岛',
+    'btn.continue': '继续探索',
+    'death.title': '哎呀，暂时倒下了…',
+    'btn.respawn': '重新出发',
+    'prompt.action': '互动',
+    'prompt.talk': '交谈',
+    'dialogue.continue': '▶ 点击继续',
+    'hud.energy': '体力',
+    'lang.en': 'English',
+    'lang.es': 'Español',
+  },
   en: {
     'loading.title': 'Loading the island…',
     'fallback.title': 'Your browser does not support WebGL',

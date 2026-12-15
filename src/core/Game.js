@@ -4,6 +4,8 @@ import { Island } from '../world/Island.js';
 import { Village } from '../world/Village.js';
 import { Decorations } from '../world/Decorations.js';
 import { Campfire } from '../world/Campfire.js';
+import { Farm } from '../world/Farm.js';
+import { WorldLife } from '../world/WorldLife.js';
 import { Player } from '../entities/Player.js';
 import { Npc } from '../entities/Npc.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -174,12 +176,16 @@ export class Game {
       boundaryRadius: this.island.boundaryRadius,
     });
     this.campfire = new Campfire(0, 0);
+    this.farm = new Farm();
+    this.worldLife = new WorldLife();
     this.scene.add(
       this.island.group,
       this.village.group,
       this.decorations.group,
       this.campfire.group,
-      this.campfire.light
+      this.campfire.light,
+      this.farm.group,
+      this.worldLife.group
     );
     this.island.addLighting(this.scene);
 
@@ -258,13 +264,21 @@ export class Game {
     }
     this._activeNpc = nearest;
 
+    const nearbyPlot = this.farm.nearest(this.player.position);
+    const promptText = document.getElementById('prompt-text');
+
     if (this.dialogue.isOpen) {
       if (this.input.state.interactJustPressed) this.dialogue.advance();
     } else if (nearest) {
       this.dialogue.showPrompt();
+      if (promptText) promptText.textContent = '与村民交谈';
       if (this.input.state.interactJustPressed) {
         this.dialogue.open(nearest, nearest.getLines({ enemyAlive: this.enemy.alive }));
       }
+    } else if (nearbyPlot) {
+      this.dialogue.showPrompt();
+      if (promptText) promptText.textContent = this.farm.promptFor(nearbyPlot);
+      if (this.input.state.interactJustPressed) this.farm.interact(this.player.position);
     } else {
       this.dialogue.hidePrompt();
     }
@@ -430,6 +444,8 @@ export class Game {
 
     for (const npc of this.npcs) npc.update(dt);
     this.campfire.update(dt);
+    this.farm.update(dt);
+    this.worldLife.update(dt);
     this.enemy.update(dt, this.player);
 
     if (!this.paused) {
