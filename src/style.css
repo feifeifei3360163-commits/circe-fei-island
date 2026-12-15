@@ -281,3 +281,27 @@ html, body {
   touch-action: none;
 }
 .action-button:active { transform: scale(0.92); }
+
+
+/* Cozy garden HUD */
+.farm-hud {
+  position: absolute; top: 16px; right: 16px; z-index: 20;
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  border: 2px solid rgba(255,255,255,.9); border-radius: 18px;
+  color: #34533b; background: rgba(255,248,225,.9);
+  box-shadow: 0 5px 18px rgba(48,70,48,.18); font-size: 14px;
+  pointer-events: none;
+}
+.farm-hud strong {
+  min-width: 28px; padding: 3px 8px; border-radius: 10px;
+  background: #83b978; color: white; text-align: center;
+}
+.farm-notice {
+  position: absolute; left: 50%; top: 18%; z-index: 22;
+  transform: translate(-50%, -8px); padding: 11px 18px;
+  border: 2px solid rgba(255,255,255,.9); border-radius: 18px;
+  background: rgba(255,248,225,.95); color: #34533b;
+  box-shadow: 0 6px 20px rgba(48,70,48,.18); font-size: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+}
+.farm-notice.visible { opacity: 1; transform: translate(-50%, 0); }
