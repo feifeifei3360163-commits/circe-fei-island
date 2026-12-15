@@ -8,8 +8,10 @@ export class WorldLife {
     this.time = 0;
     this.petals = [];
     this.butterflies = [];
+    this.fireflies = [];
     this._buildPetals();
     this._buildButterflies();
+    this._buildFireflies();
   }
 
   _buildPetals() {
@@ -63,6 +65,20 @@ export class WorldLife {
     }
   }
 
+  _buildFireflies() {
+    const geometry = new THREE.SphereGeometry(0.055, 7, 6);
+    const material = new THREE.MeshBasicMaterial({ color: 0xdfff9c });
+    for (let i = 0; i < 18; i++) {
+      const glow = new THREE.Mesh(geometry, material);
+      glow.position.set(Math.sin(i * 8.1) * 16, 0.45 + (i % 5) * 0.24, Math.cos(i * 5.7) * 15);
+      this.group.add(glow);
+      this.fireflies.push({
+        glow, phase: i * 1.41, centerX: glow.position.x, centerZ: glow.position.z,
+        radius: 0.5 + (i % 4) * 0.22,
+      });
+    }
+  }
+
   update(dt) {
     this.time += dt;
     for (const p of this.petals) {
@@ -76,6 +92,13 @@ export class WorldLife {
         p.mesh.position.x = Math.sin(p.phase) * 18;
         p.mesh.position.z = Math.cos(p.phase * 1.3) * 17;
       }
+    }
+    for (const f of this.fireflies) {
+      const t = this.time * 0.75 + f.phase;
+      f.glow.position.x = f.centerX + Math.cos(t) * f.radius;
+      f.glow.position.z = f.centerZ + Math.sin(t * 1.2) * f.radius;
+      f.glow.position.y = 0.5 + (Math.sin(t * 2.4) + 1) * 0.42;
+      f.glow.visible = Math.sin(t * 1.8) > -0.45;
     }
     for (const b of this.butterflies) {
       const t = this.time * b.speed + b.phase;
