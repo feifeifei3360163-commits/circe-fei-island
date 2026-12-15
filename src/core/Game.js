@@ -5,6 +5,7 @@ import { Village } from '../world/Village.js';
 import { Decorations } from '../world/Decorations.js';
 import { Campfire } from '../world/Campfire.js';
 import { Farm } from '../world/Farm.js';
+import { WorldLife } from '../world/WorldLife.js';
 import { Player } from '../entities/Player.js';
 import { Npc } from '../entities/Npc.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -176,13 +177,15 @@ export class Game {
     });
     this.campfire = new Campfire(0, 0);
     this.farm = new Farm();
+    this.worldLife = new WorldLife();
     this.scene.add(
       this.island.group,
       this.village.group,
       this.decorations.group,
       this.campfire.group,
       this.campfire.light,
-      this.farm.group
+      this.farm.group,
+      this.worldLife.group
     );
     this.island.addLighting(this.scene);
 
@@ -442,6 +445,7 @@ export class Game {
     for (const npc of this.npcs) npc.update(dt);
     this.campfire.update(dt);
     this.farm.update(dt);
+    this.worldLife.update(dt);
     this.enemy.update(dt, this.player);
 
     if (!this.paused) {
