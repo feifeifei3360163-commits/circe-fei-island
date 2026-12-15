@@ -27,26 +27,22 @@ async function boot() {
   const loader = new AssetLoader();
   loader.onProgress((f) => loading.setProgress(f));
 
-  // Real CC0 models (run `npm run fetch-assets` to download them). Any that are
-  // missing resolve to null and the game falls back to procedural placeholders.
+  // Load authored, detailed 3D models from the MIT-licensed Holokat game-assets
+  // collection. Previously these paths pointed to files that were never shipped,
+  // so every request silently fell back to primitive placeholder geometry.
+  // Raw GitHub serves the original GLBs with CORS enabled; models remain optional
+  // so the island still opens if an external asset is temporarily unavailable.
+  const asset = (name) => `https://raw.githubusercontent.com/holokat/game-assets/main/site/collections/farm/beach/optimized-glb/${name}`;
   const models = await loader.loadOptional({
-    hero: 'assets/hero.glb',
-    house1: 'assets/house1.glb',
-    house2: 'assets/house2.glb',
-    house3: 'assets/house3.glb',
-    tree1: 'assets/tree1.glb',
-    tree2: 'assets/tree2.glb',
-    grass: 'assets/grass.glb',
-    flowers: 'assets/flowers.glb',
-    bush: 'assets/bush.glb',
-    rock: 'assets/rock.glb',
-    mushroom: 'assets/mushroom.glb',
-    npc1: 'assets/npc1.glb',
-    npc2: 'assets/npc2.glb',
-    npc3: 'assets/npc3.glb',
-    npc4: 'assets/npc4.glb',
-    npc5: 'assets/npc5.glb',
-    enemy: 'assets/skeleton.glb',
+    // Architecture: distinct storybook farm cottages rather than generated boxes.
+    house1: asset('Cottage.glb'),
+    house2: asset('Farmhouse.glb'),
+    house3: asset('Mushroom-House.glb'),
+    // Island vegetation: flowering cherry, fruit trees, and authored flower beds.
+    tree1: asset('crop-cherry-blossom-tree-stage-4-full-bloom.glb'),
+    tree2: asset('crop-peach-tree-stage-4-fruiting.glb'),
+    flowers: asset('Flower-beds.glb'),
+    grass: asset('Wildflower-meadow.glb'),
   });
   loading.setProgress(1);
 
