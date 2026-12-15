@@ -3,7 +3,7 @@ import { AssetLoader } from './core/AssetLoader.js';
 
 const $ = (id) => document.getElementById(id);
 const content = {
- about:{title:'About Me',sub:'关于吴怡霏 · A little introduction',html:`<div class="note-card"><strong>Hi, I’m 吴怡霏！</strong>南京农业大学金融学院金融学专业学生。</div><p>在学习金融的同时，我也喜欢用技术和创意记录成长，让每一次尝试都成为通往更大世界的阶梯。</p><div class="note-card"><strong>正在探索</strong>Python、AI Agent、科研实践与创意表达。</div><p>我希望将金融知识与新兴技术结合，把有趣的想法变成可以实际使用的成果。</p><div class="note-card"><strong>岛主标签</strong>金融学｜科研实践｜AI 探索者</div>`},
+ about:{title:'About Me',sub:'关于吴怡霏 · A little introduction',html:`<div class="note-card"><strong>你好，我是吴怡霏。</strong>欢迎来到我的个人岛屿。</div><p>这里记录我的学习、思考与创作，也收集我在探索过程中遇到的问题和新的灵感。</p><div class="note-card"><strong>近期关注</strong>植物免疫、疫霉菌效应子与植物受体互作，以及科学写作与知识整理。</div><p>我希望把认真做过的研究、项目和作品逐步放进这座岛，让来访的人真正认识我，而不只是看到一个漂亮的场景。</p>`},
  research:{title:'Research Garden',sub:'科研花园 · Questions worth exploring',html:`<div class="note-card"><strong>植物科学与生命探索</strong>记录研究兴趣、课程学习、实验思考与阶段性成果。</div><div class="note-card"><strong>研究笔记</strong>这里将逐步整理文献阅读、研究方法、实验记录和学术写作。</div><p>目前先搭建内容入口，尚未添加未经核实的论文、课题或成果信息。</p>`},
  projects:{title:'Project Workshop',sub:'项目工坊 · Ideas into things',html:`<div class="note-card"><strong>数字作品</strong>收纳网页、交互体验、创意工具与课程项目。</div><div class="note-card"><strong>进行中的想法</strong>把灵感拆成可实践的小步骤，让每个项目都有自己的展示空间。</div><p>项目详情和演示链接将在资料整理后逐项补充。</p>`},
  skills:{title:'Skills Collection',sub:'技能收藏 · Tools in my backpack',html:`<div class="note-card"><strong>学习与研究</strong>资料检索、文献阅读、信息整理、科学表达。</div><div class="note-card"><strong>数字创作</strong>网页体验、视觉表达、内容设计与 AI 辅助工具。</div><p>这里展示的是内容框架，不代表已经核验的熟练度清单。</p>`},
