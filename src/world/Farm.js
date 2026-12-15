@@ -99,6 +99,88 @@ export class Farm {
     scarecrow.add(pole, shirt, head, hat, arms);
     scarecrow.position.set(16.4, 0, 1.65);
     this.group.add(scarecrow);
+
+    this._buildOrchard(wood);
+  }
+
+  _buildOrchard(wood) {
+    const trunkMat = this._mat(0x8b5d3f);
+    const leafMats = [this._mat(0x6f9e52), this._mat(0x83ad5b), this._mat(0x9cbd6d)];
+    const fruitMat = this._mat(0xe56e55);
+    const fruitHighlight = this._mat(0xf5b56b);
+    const flowerMats = [this._mat(0xf4c4d2), this._mat(0xffe5a6), this._mat(0xf7f0df)];
+    const trunkGeo = new THREE.CylinderGeometry(0.13, 0.2, 1.65, 7);
+    const leafGeo = new THREE.SphereGeometry(0.72, 9, 7);
+    const fruitGeo = new THREE.SphereGeometry(0.13, 8, 7);
+
+    [[9.45, -2.55], [9.45, 1.15]].forEach(([x, z], index) => {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      trunk.position.y = 0.82;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      for (let i = 0; i < 5; i++) {
+        const crown = new THREE.Mesh(leafGeo, leafMats[(i + index) % leafMats.length]);
+        const angle = i * Math.PI * 0.4;
+        crown.position.set(Math.cos(angle) * 0.42, 1.75 + (i % 2) * 0.28, Math.sin(angle) * 0.42);
+        crown.scale.set(1, 0.82, 1);
+        crown.castShadow = true;
+        tree.add(crown);
+
+        if (i < 4) {
+          const fruit = new THREE.Mesh(fruitGeo, index ? fruitHighlight : fruitMat);
+          fruit.position.set(Math.cos(angle) * 0.86, 1.55 + (i % 2) * 0.3, Math.sin(angle) * 0.86);
+          tree.add(fruit);
+        }
+      }
+      tree.position.set(x, 0, z);
+      this.group.add(tree);
+
+      // Flower tufts and tiny stones soften the edge between orchard and path.
+      for (let i = 0; i < 9; i++) {
+        const angle = i * 2.399 + index;
+        const radius = 0.7 + (i % 3) * 0.2;
+        const flower = new THREE.Mesh(
+          new THREE.SphereGeometry(0.105, 7, 6),
+          flowerMats[i % flowerMats.length]
+        );
+        flower.position.set(x + Math.cos(angle) * radius, 0.13, z + Math.sin(angle) * radius);
+        flower.scale.y = 0.65;
+        this.group.add(flower);
+      }
+    });
+
+    // A small harvest basket beside the beds gives the farm a lived-in focal point.
+    const basket = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.3, 9), this._mat(0xb47a45));
+    base.position.y = 0.18;
+    basket.add(base);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.055, 5, 12), this._mat(0xd49a5c));
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.34;
+    basket.add(rim);
+    for (let i = 0; i < 4; i++) {
+      const tomato = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 7), fruitMat);
+      tomato.position.set(Math.cos(i * Math.PI / 2) * 0.17, 0.42 + (i % 2) * 0.05, Math.sin(i * Math.PI / 2) * 0.17);
+      basket.add(tomato);
+    }
+    basket.position.set(17.7, 0, 0.9);
+    this.group.add(basket);
+
+    // A small watering can is decorative; watering is still performed with the existing E action.
+    const can = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.42, 8), this._mat(0x8aa8a0));
+    body.rotation.z = Math.PI / 2;
+    body.position.y = 0.27;
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.08, 0.55, 7), this._mat(0x8aa8a0));
+    spout.rotation.z = -Math.PI / 3;
+    spout.position.set(0.34, 0.42, 0);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 5, 10, Math.PI), this._mat(0x6d8982));
+    handle.position.set(-0.05, 0.48, 0);
+    can.add(body, spout, handle);
+    can.position.set(17.75, 0, -0.2);
+    this.group.add(can);
   }
 
   _drawCrop(plot) {
