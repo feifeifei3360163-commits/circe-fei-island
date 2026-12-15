@@ -17,7 +17,17 @@ function showStartupError(error) {
     const title = fallback.querySelector('.loading-title');
     const detail = fallback.querySelector('p[data-i18n="fallback.text"]');
     if (title) title.textContent = '小岛暂时无法启动';
-    if (detail) detail.textContent = '浏览器可能暂时无法创建 3D 场景。请刷新页面，或尝试更新浏览器/开启硬件加速。';
+    if (detail) {
+      const message = error && (error.stack || error.message)
+        ? String(error.stack || error.message).split('\\n').slice(0, 5).join(' | ')
+        : '未知启动错误';
+      detail.textContent = '启动错误：' + message;
+      detail.style.maxWidth = 'min(900px, 90vw)';
+      detail.style.margin = '18px auto';
+      detail.style.fontSize = '14px';
+      detail.style.lineHeight = '1.6';
+      detail.style.overflowWrap = 'anywhere';
+    }
   }
 }
 
