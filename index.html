@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <title>José Luis Castro · Desarrollador Freelance</title>
+    <title>Circe Fei Island · Explore & Grow</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -42,7 +42,7 @@
             <button class="lang-btn" data-lang="en">English</button>
             <button class="lang-btn" data-lang="es">Español</button>
           </div>
-          <h1 class="modal-title" data-i18n="intro.title">José Luis's Island</h1>
+          <h1 class="modal-title" data-i18n="intro.title">Circe Fei Island</h1>
           <p class="modal-about" data-i18n="intro.about">
             Technical demo built with <strong>Three.js</strong> and <strong>Vite</strong>
             that mimics a 3D game in the style of <em>Zelda: Breath of the Wild</em>. It
@@ -74,7 +74,7 @@
           </p>
           <p class="modal-contact">
             <span data-i18n="intro.repo">Code:</span>
-            <a id="intro-repo" href="https://github.com/calambrenet/isle-portfolio-demo" target="_blank" rel="noopener">github.com/calambrenet/isle-portfolio-demo</a>
+            <a id="intro-repo" href="https://github.com/feifeifei3360163-commits/circe-fei-island" target="_blank" rel="noopener">Circe Fei Island · GitHub</a>
           </p>
           <button id="intro-start" class="respawn-btn" data-i18n="btn.start">Start</button>
         </div>
@@ -85,6 +85,9 @@
         <div class="energy-label" data-i18n="hud.energy">Energy</div>
         <div class="energy"><div id="energy-fill" class="energy-fill"></div></div>
       </div>
+
+      <div class="farm-hud" aria-live="polite"><span>🌱 花园收获</span><strong id="harvest-count">0</strong></div>
+      <div id="farm-notice" class="farm-notice" role="status"></div>
 
       <!-- Death overlay -->
       <div id="death" class="overlay hidden">
