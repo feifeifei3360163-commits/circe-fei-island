@@ -15,6 +15,7 @@ import { CollisionDebug } from './CollisionDebug.js';
 import { TouchControls } from '../ui/TouchControls.js';
 import { NPCS } from '../data/npcs.js';
 import { RiverGarden } from '../world/RiverGarden.js';
+import { StorybookGarden } from '../world/StorybookGarden.js';
 
 const INTERACT_RANGE = 2.6;
 const CAMERA_OFFSET = new THREE.Vector3(0, 9, 12);
@@ -180,6 +181,7 @@ export class Game {
     this.farm = new Farm();
     this.worldLife = new WorldLife();
     this.riverGarden = new RiverGarden();
+    this.storybookGarden = new StorybookGarden();
     this.scene.add(
       this.island.group,
       this.village.group,
@@ -188,7 +190,8 @@ export class Game {
       this.campfire.light,
       this.farm.group,
       this.worldLife.group,
-      this.riverGarden.group
+      this.riverGarden.group,
+      this.storybookGarden.group
     );
     this.island.addLighting(this.scene);
 
