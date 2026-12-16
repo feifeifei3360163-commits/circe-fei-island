@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -28,9 +28,9 @@
           <h1 class="loading-title" data-i18n="fallback.title">Your browser does not support WebGL</h1>
           <p data-i18n="fallback.text">The 3D experience can't be shown. You can see my portfolio here:</p>
           <p>
-            <a id="fallback-link" href="https://jluiscastro.com">jluiscastro.com</a>
+            <a id="fallback-link" href="https://github.com/feifeifei3360163-commits/circe-fei-island">查看项目仓库</a>
             &nbsp;·&nbsp;
-            <a href="mailto:hello@circefei.com">联系岛主</a>
+            <a href="https://github.com/feifeifei3360163-commits/circe-fei-island">项目主页</a>
           </p>
         </div>
       </div>
@@ -45,10 +45,9 @@
           </div>
           <h1 class="modal-title" data-i18n="intro.title">Circe Fei Island</h1>
           <p class="modal-about" data-i18n="intro.about">
-            Technical demo built with <strong>Three.js</strong> and <strong>Vite</strong>
-            that mimics a 3D game in the style of <em>Zelda: Breath of the Wild</em>. It
-            is the interactive portfolio of <strong>José Luis Castro</strong>: explore
-            the island, talk to the villagers and face the skeleton.
+            你好，我是吴怡霏，南京农业大学金融学院金融学专业学生（2026级，261班）。
+            我正在学习 Python，探索金融、AI Agent、科研实践与创意表达。
+            Carpe Diem · 珍惜当下。欢迎来到我的创意小岛。
           </p>
           <div class="controls-block">
             <div class="controls-col">
@@ -57,7 +56,7 @@
                 <li><span class="key" data-i18n="key.wasd">WASD / Arrows</span> <span data-i18n="ctrl.move">Move</span></li>
                 <li><span class="key" data-i18n="key.wheel">Wheel</span> <span data-i18n="ctrl.zoom">Camera zoom</span></li>
                 <li><span class="key" data-i18n="key.rightBtn">Right button</span> <span data-i18n="ctrl.rotate">Rotate camera</span></li>
-                <li><span class="key" data-i18n="key.leftClick">Left click</span> <span data-i18n="ctrl.attack">Attack</span></li>
+                
                 <li><span class="key" data-i18n="key.spaceE">Space / E</span> <span data-i18n="ctrl.talk">Talk</span></li>
               </ul>
             </div>
@@ -65,13 +64,13 @@
               <h2 class="controls-head" data-i18n="intro.controls.mobile">Mobile</h2>
               <ul class="controls-list">
                 <li><span class="key" data-i18n="key.joystick">Joystick</span> <span data-i18n="ctrl.joystick">Move</span></li>
-                <li><span class="key" data-i18n="key.buttonA">Button A</span> <span data-i18n="ctrl.actionBtn">Action / attack</span></li>
+                <li><span class="key" data-i18n="key.buttonA">Button A</span> <span>互动 / 查看内容</span></li>
               </ul>
             </div>
           </div>
           <p class="modal-contact">
-            <span data-i18n="intro.contact">Contact:</span>
-            <a id="intro-email" href="mailto:joseluis.castro@happyandroids.com">joseluis.castro@happyandroids.com</a>
+            <span>个人方向：</span>
+            <span>金融学 · Python 与 AI 探索 · 科研实践 · 创意表达</span>
           </p>
           <p class="modal-contact">
             <span data-i18n="intro.repo">Code:</span>
@@ -136,14 +135,14 @@
 
       <nav class="island-nav" aria-label="岛屿导航">
         <button data-open-section="about"><span>☼</span><b>关于我</b><small>ABOUT ME</small></button>
-        <button data-open-section="research"><span>✿</span><b>研究小屋</b><small>RESEARCH</small></button>
+        <button data-open-section="research"><span>✿</span><b>学习与研究</b><small>LEARNING</small></button>
         <button data-open-section="projects"><span>⌂</span><b>项目工坊</b><small>PROJECTS</small></button>
         <button data-open-section="skills"><span>✧</span><b>技能花园</b><small>SKILLS</small></button>
         <button data-open-section="gallery"><span>▧</span><b>灵感画廊</b><small>GALLERY</small></button>
       </nav>
 
       <div class="island-footer">
-        <span class="explore-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · 鼠标拖动旋转 · 滚轮缩放</span>
+        <span class="explore-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · 鼠标右键拖动旋转 · 滚轮缩放</span>
         <button id="map-open" class="map-pill">⌖ 岛屿地图</button>
       </div>
 
