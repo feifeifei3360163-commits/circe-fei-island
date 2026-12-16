@@ -76,7 +76,7 @@ export class Island {
   }
 
   _addTrees() {
-    const count = 20;
+    const count = 18;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + 0.3;
       // Line the coast: near the shore but always a bit inside the irregular edge.
@@ -84,8 +84,7 @@ export class Island {
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r;
 
-      const model = this._treeModels.length ? this._treeModels[i % this._treeModels.length] : null;
-      this.group.add(model ? this._modelTree(x, z, model) : this._tree(x, z));
+      this.group.add(this._tree(x, z));
 
       const box = new THREE.Box3(
         new THREE.Vector3(x - 0.4, 0, z - 0.4),
@@ -131,10 +130,10 @@ export class Island {
   }
 
   addLighting(scene) {
-    const hemi = new THREE.HemisphereLight(0xcfefff, 0x6b8f5a, 0.9);
+    const hemi = new THREE.HemisphereLight(0xe7f7ff, 0x8ba96b, 1.15);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff3d6, 1.6);
+    const sun = new THREE.DirectionalLight(0xfff1d9, 2.0);
     sun.position.set(15, 24, 10);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
