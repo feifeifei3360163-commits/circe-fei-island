@@ -111,13 +111,21 @@ export class Island {
       toonMaterial(0x9c6b3f)
     );
     trunk.position.y = 0.7;
-    const leaves = new THREE.Mesh(
-      new THREE.ConeGeometry(1.2, 2.2, 10),
-      toonMaterial(0x5fa653)
-    );
-    leaves.position.y = 2.2;
-    addOutline(leaves, { thickness: 0.02 });
-    tree.add(trunk, leaves);
+    const canopyColors = [0xffb6ca, 0xffc8d7, 0xf4a2bd, 0xffd6df];
+    for (let i = 0; i < 7; i++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.78 + (i % 3) * 0.12, 12, 9),
+        toonMaterial(canopyColors[i % canopyColors.length])
+      );
+      const a = i / 7 * Math.PI * 2;
+      puff.position.set(Math.cos(a) * 0.58, 2.55 + (i % 2) * 0.35, Math.sin(a) * 0.58);
+      puff.scale.y = 0.82;
+      puff.castShadow = true;
+      tree.add(puff);
+    }
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 9), toonMaterial(0xffc0d2));
+    crown.position.y = 3.0; crown.scale.y = 0.86; tree.add(crown);
+    tree.add(trunk);
     tree.position.set(x, 0, z);
     return tree;
   }
