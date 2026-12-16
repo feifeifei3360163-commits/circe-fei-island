@@ -369,3 +369,14 @@ html, body {
   .panel-content { grid-template-columns:1fr; }
   .panel-card { padding:24px 18px; }
 }
+
+
+/* Reference-matched island map card */
+.mini-map{display:grid;gap:5px;width:214px;padding:8px 9px 7px;border:3px solid rgba(255,255,255,.96);border-radius:19px;background:rgba(255,248,230,.94);box-shadow:0 7px 22px rgba(62,84,54,.2);cursor:pointer;color:#795637;text-align:center;backdrop-filter:blur(8px)}
+.mini-map-label{font:700 9px Georgia,serif;letter-spacing:2px;color:#8b704b}
+.mini-map svg{display:block;width:100%;height:104px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(92,137,82,.22)}
+.mini-map-caption{font:600 10px Georgia,serif;letter-spacing:.3px;color:#8b704b}
+.icon-pill{font-size:19px;min-width:42px;min-height:42px;border:2px solid #fff0d0;box-shadow:0 3px 0 rgba(137,94,53,.18)}
+.island-nav button b{font-family:Georgia,serif;font-size:17px;letter-spacing:.2px}
+.island-nav button small{font-size:8px;letter-spacing:1.05px}
+@media(max-width:760px){.mini-map{width:138px}.mini-map svg{height:72px}.island-nav button b{font-size:12px}.island-nav button small{font-size:7px}}
