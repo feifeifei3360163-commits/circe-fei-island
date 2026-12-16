@@ -92,5 +92,7 @@ export class RiverGarden {
       bloom.scale.set(1, 0.72, 1);
       this.group.add(bloom);
     }
+    // Keep the stream and footbridge close to the village, as in the island reference.
+    this.group.position.x = 3.5;
   }
 }
