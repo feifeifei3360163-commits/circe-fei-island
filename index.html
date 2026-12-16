@@ -123,9 +123,9 @@
           <span class="brand-copy"><strong>Circe Fei Island</strong><small>吴怡霏 · 个人数字岛屿</small></span>
         </a>
         <div class="topbar-actions">
-          <button class="icon-pill" id="help-open" aria-label="游览指南" title="游览指南">?</button>
+          <button class="icon-pill" id="help-open" aria-label="游览指南" title="游览指南">📖</button>
+          <button class="icon-pill" id="map-open" aria-label="岛屿地图" title="岛屿地图">🗺️</button>
           <button class="icon-pill" id="sound-toggle" aria-label="环境音开关" title="环境音">♫</button>
-          <button class="resume-pill" data-open-section="about">认识岛主 <span>↗</span></button>
         </div>
       </header>
 
@@ -134,16 +134,28 @@
       </div>
 
       <nav class="island-nav" aria-label="岛屿导航">
-        <button data-open-section="about"><span>☼</span><b>关于我</b><small>ABOUT ME</small></button>
-        <button data-open-section="research"><span>✿</span><b>学习与研究</b><small>LEARNING</small></button>
-        <button data-open-section="projects"><span>⌂</span><b>项目工坊</b><small>PROJECTS</small></button>
-        <button data-open-section="skills"><span>✧</span><b>技能花园</b><small>SKILLS</small></button>
-        <button data-open-section="gallery"><span>▧</span><b>灵感画廊</b><small>GALLERY</small></button>
+        <button data-open-section="about"><span>☼</span><b>About Me</b><small>ABOUT THE ISLANDER</small></button>
+        <button data-open-section="research"><span>✿</span><b>Research</b><small>LEARNING GARDEN</small></button>
+        <button data-open-section="projects"><span>⌂</span><b>Projects</b><small>PROJECT WORKSHOP</small></button>
+        <button data-open-section="skills"><span>✧</span><b>Skills</b><small>SKILLS COLLECTION</small></button>
+        <button data-open-section="gallery"><span>▧</span><b>Gallery</b><small>INSPIRATION GALLERY</small></button>
       </nav>
 
       <div class="island-footer">
-        <span class="explore-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · 鼠标右键拖动旋转 · 滚轮缩放</span>
-        <button id="map-open" class="map-pill">⌖ 岛屿地图</button>
+        <button id="map-open" class="mini-map" aria-label="打开岛屿地图">
+          <span class="mini-map-label">MY LITTLE ISLAND</span>
+          <svg viewBox="0 0 220 142" role="img" aria-hidden="true">
+            <rect x="5" y="5" width="210" height="132" rx="20" fill="#9ed79b"/>
+            <path d="M20 27 Q58 8 94 25 T196 22 M18 116 Q60 132 94 112 T202 112" fill="none" stroke="#6da96b" stroke-width="13" stroke-linecap="round"/>
+            <path d="M25 70 C55 48 72 88 106 68 S158 42 193 73" fill="none" stroke="#f7d49a" stroke-width="13" stroke-linecap="round"/>
+            <path d="M108 118 C91 94 124 87 110 67 S103 38 123 19" fill="none" stroke="#f7d49a" stroke-width="10" stroke-linecap="round"/>
+            <path d="M22 43 l12 -10 12 10 -12 10z M177 37 l12 -10 12 10 -12 10z M38 102 l12 -10 12 10 -12 10z M168 100 l12 -10 12 10 -12 10z" fill="#dca36a"/>
+            <circle cx="111" cy="69" r="13" fill="#fff3d8" stroke="#d98d72" stroke-width="4"/>
+            <path d="M111 61 C101 61 99 72 111 82 C123 72 121 61 111 61Z" fill="#e86f70"/>
+          </svg>
+          <span class="mini-map-caption">✦ Explore the island</span>
+        </button>
+        <span class="explore-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE · RIGHT-DRAG TO LOOK · SCROLL TO ZOOM</span>
       </div>
 
       <div id="portfolio-panel" class="portfolio-panel hidden" role="dialog" aria-modal="true" aria-labelledby="panel-title">
