@@ -7,7 +7,7 @@ export class Village {
   constructor(models = {}) {
     this.group = new THREE.Group();
     this.colliders = [];
-    const houseModels = [models.house1, models.house2, models.house3].filter(Boolean);
+    const houseModels = [models.house1, models.house2, models.house3, models.house4].filter(Boolean);
     const houses = [
       { x: -6, z: -4, w: 3.8, d: 3.4, h: 2.65, roof: 0xb85d43, trim: 0xf5d9a5 },
       { x: 6, z: -4, w: 4.1, d: 3.5, h: 2.5, roof: 0x638a78, trim: 0xf6e5bd },
@@ -16,7 +16,7 @@ export class Village {
       { x: 0, z: -8, w: 4.8, d: 4.0, h: 3.0, roof: 0xb96a4c, trim: 0xffedc9, hero: true },
     ];
     houses.forEach((h, i) => {
-      const model = houseModels.length ? houseModels[i % houseModels.length] : null;
+      const model = h.hero ? (models.inn || null) : (houseModels.length ? houseModels[i % houseModels.length] : null);
       if (model) this._modelHouse(h, model);
       else this._cottage(h);
     });

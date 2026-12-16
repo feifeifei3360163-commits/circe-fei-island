@@ -48,7 +48,12 @@ async function boot() {
     assets.onProgress((fraction) => loading.setProgress(0.1 + fraction * 0.75));
     const models = await assets.loadOptional({
       tree1: 'https://raw.githubusercontent.com/anandin/the-wild-between/main/assets/quaternius-nature/CommonTree_3.gltf',
-      tree2: 'https://raw.githubusercontent.com/anandin/the-wild-between/main/assets/quaternius-nature/CommonTree_4.gltf'
+      tree2: 'https://raw.githubusercontent.com/anandin/the-wild-between/main/assets/quaternius-nature/CommonTree_4.gltf',
+      house1: './assets/models/House_1.glb',
+      house2: './assets/models/House_2.glb',
+      house3: './assets/models/House_3.glb',
+      house4: './assets/models/House_4.glb',
+      inn: './assets/models/Inn.glb'
     });
     loading.setProgress(0.95);
     const game = new Game(canvas, models);
