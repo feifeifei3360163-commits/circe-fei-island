@@ -4,6 +4,7 @@ import { Intro } from './ui/Intro.js';
 import { applyDom } from './core/i18n.js';
 import { Ambience } from './core/Ambience.js';
 import { IslandPortfolio } from './ui/IslandPortfolio.js';
+import { AssetLoader } from './core/AssetLoader.js';
 
 // Boot with procedural geometry only. The project already contains complete
 // placeholder world models; remote GLB downloads are deliberately not required
@@ -32,19 +33,29 @@ function showStartupError(error) {
   }
 }
 
-function boot() {
+async function boot() {
   try {
     applyDom();
     const loading = new LoadingScreen();
     loading.setProgress(1);
 
     const canvas = document.getElementById('game');
-    // No external model downloads: Game uses the built-in procedural houses,
-    // trees, villagers and island geometry immediately.
-    const game = new Game(canvas, {});
+    canvas.tabIndex = 0;
+    // Load real CC0 Quaternius nature models from the MIT-licensed
+    // The Wild Between repository. If a remote asset fails, AssetLoader
+    // resolves to null and the island keeps its local fallback geometry.
+    const assets = new AssetLoader();
+    assets.onProgress((fraction) => loading.setProgress(0.1 + fraction * 0.75));
+    const models = await assets.loadOptional({
+      tree1: 'https://raw.githubusercontent.com/anandin/the-wild-between/main/assets/quaternius-nature/CommonTree_3.gltf',
+      tree2: 'https://raw.githubusercontent.com/anandin/the-wild-between/main/assets/quaternius-nature/CommonTree_4.gltf'
+    });
+    loading.setProgress(0.95);
+    const game = new Game(canvas, models);
     game.paused = true;
     game.start();
 
+    loading.setProgress(1);
     setTimeout(() => loading.hide(), 250);
 
     const ambience = new Ambience();
