@@ -18,7 +18,7 @@ import { RiverGarden } from '../world/RiverGarden.js';
 import { StorybookGarden } from '../world/StorybookGarden.js';
 
 const INTERACT_RANGE = 2.6;
-const CAMERA_OFFSET = new THREE.Vector3(0, 9, 12);
+const CAMERA_OFFSET = new THREE.Vector3(0, 7.2, 10.2);
 const CAMERA_LERP = 0.08;
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 2.2;
@@ -33,6 +33,8 @@ export class Game {
   constructor(canvas, models = {}) {
     this.canvas = canvas;
     this.models = models;
+    this.canvas.tabIndex = 0;
+    this.canvas.addEventListener('pointerdown', () => { this.canvas.focus({ preventScroll: true }); });
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -45,7 +47,7 @@ export class Game {
     this.scene.fog = new THREE.Fog(0xc6e8f4, 58, 125);
 
     this.camera = new THREE.PerspectiveCamera(
-      55,
+      50,
       window.innerWidth / window.innerHeight,
       0.1,
       200
