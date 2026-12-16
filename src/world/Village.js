@@ -122,6 +122,40 @@ export class Village {
     step.position.set(0, 0.09, front + 0.34);
     cottage.add(chimney, cap, step);
 
+    // A warm timber welcome plaque above the hero cottage entrance.
+    if (hero) {
+      const plaque = new THREE.Group();
+      const postMat = toonMaterial(0x8b5837);
+      const frameMat = toonMaterial(0xb97843);
+      const faceMat = toonMaterial(0xffe4b2);
+      for (const sx of [-1.48, 1.48]) {
+        const support = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.05, 0.14), postMat);
+        support.position.set(sx, 0.12, 0);
+        plaque.add(support);
+      }
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.92, 0.2), frameMat);
+      frame.position.y = 0.55;
+      const face = new THREE.Mesh(new THREE.BoxGeometry(3.12, 0.7, 0.08), faceMat);
+      face.position.set(0, 0.56, 0.13);
+      plaque.add(frame, face);
+      const canvas = document.createElement('canvas');
+      canvas.width = 768; canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#6e482d';
+      ctx.textAlign = 'center';
+      ctx.font = '600 43px Georgia, serif';
+      ctx.fillText('Welcome to', 384, 66);
+      ctx.font = '600 48px Georgia, serif';
+      ctx.fillText('Circe Fei Island ♡', 384, 132);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const lettering = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 0.62), new THREE.MeshBasicMaterial({ map: texture, transparent: true }));
+      lettering.position.set(0, 0.56, 0.18);
+      plaque.add(lettering);
+      plaque.position.set(0, h + rise + 0.18, front + 0.15);
+      cottage.add(plaque);
+    }
+
     // Small flower boxes under the windows.
     for (const wx of [-w * 0.29, w * 0.29]) {
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.24), wood);
