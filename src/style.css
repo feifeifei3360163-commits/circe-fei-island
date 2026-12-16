@@ -1,13 +1,16 @@
-
-
-/* Portfolio-first presentation: hide unrelated combat/farming HUD overlays. */
-#hud, .farm-hud, #death { display: none !important; }
-.island-topbar { top: 20px; }
-.welcome-sign { top: 28px; }
-.island-nav { width: 190px; right: 30px; }
-.island-nav button { min-height: 62px; }
-.panel-card { border-width: 3px; }
-@media (max-width:760px) {
-  .island-nav { width: 142px; }
-  .welcome-sign { top: 68px; }
-}
+/* Storybook island presentation */
+#game { display:block; width:100vw; height:100vh; }
+body { background:#bfe6e8; }
+.island-topbar { top:18px; left:22px; right:22px; padding:12px 18px; border-radius:22px; background:rgba(255,249,231,.84); border:2px solid rgba(255,255,255,.9); box-shadow:0 7px 22px rgba(77,91,62,.13); backdrop-filter:blur(12px); }
+.welcome-sign { top:82px; left:50%; transform:translateX(-50%); padding:13px 28px; border:5px solid #8c5b3c; border-radius:13px; background:linear-gradient(#f7d99f,#e7b978); color:#69472f; box-shadow:0 8px 0 rgba(89,58,38,.2), inset 0 0 0 2px #fff0c7; }
+.welcome-sign span { display:block; font-size:10px; letter-spacing:3px; text-align:center; }
+.welcome-sign strong { display:block; font-family:Georgia,serif; font-size:24px; text-shadow:0 1px #fff3d2; }
+.island-nav { right:24px; top:50%; transform:translateY(-42%); width:174px; gap:9px; }
+.island-nav button { border:2px solid #fff2d7; border-radius:16px; min-height:58px; background:linear-gradient(135deg,#fff4d7,#e8bd7d); color:#704a31; box-shadow:0 5px 0 #a36f46; transition:transform .18s,filter .18s; }
+.island-nav button:hover { transform:translateY(-3px) scale(1.03); filter:saturate(1.15); }
+.island-nav button span { font-size:22px; }
+.island-footer { left:20px; right:auto; bottom:18px; gap:12px; }
+.explore-hint,.map-pill { background:rgba(255,249,231,.9); color:#684a36; border:2px solid white; border-radius:16px; box-shadow:0 4px 12px #6d805133; padding:10px 14px; }
+.map-pill { background:#e4f2cb; }
+.portfolio-panel .panel-card { background:#fff8e9; border:4px solid #d6ad79; border-radius:26px; box-shadow:0 18px 60px #3e543c55; }
+@media(max-width:760px){.island-topbar{top:10px;left:10px;right:10px;padding:8px}.welcome-sign{top:82px}.welcome-sign strong{font-size:17px}.island-nav{right:9px;width:132px;gap:6px}.island-nav button{min-height:48px}.island-footer{left:8px;bottom:8px}.explore-hint{display:none}}
