@@ -46,9 +46,10 @@ export class RiverGarden {
     // Curved wooden bridge crossing the stream.
     const bridge = new THREE.Group();
     const deck = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.22, 1.35), woodLight);
-    deck.position.y = 0.55;
-    deck.rotation.y = -0.18;
-    bridge.add(deck);
+    deck.position.y = 0.55; deck.rotation.y = -0.18; bridge.add(deck);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.05,0.09,8,24,Math.PI),wood);
+    arch.position.y=0.38; arch.rotation.z=Math.PI; arch.scale.set(1,0.72,1);
+    bridge.add(arch);
     for (let i = 0; i < 8; i++) {
       const plank = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.045, 1.38), wood);
       plank.position.set(-1.95 + i * 0.56, 0.68, 0);
