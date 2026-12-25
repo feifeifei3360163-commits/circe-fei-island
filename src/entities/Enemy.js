@@ -1,3 +1,4 @@
+import { group, batch, ball, cyl, contact, beam } from '../world/Kit.js';
 import * as THREE from 'three';
 import { toonify, cloneModel, normalizeModel } from '../core/toon.js';
 import { resolveMovement } from '../world/collision.js';
@@ -6,13 +7,13 @@ const HEIGHT = 1.9;
 const ENEMY_HP = 60;
 const ENEMY_DMG = 12;
 const SPEED = 2.6;
-const AGGRO = 12;
+const AGGRO = 5.8;
 const ATTACK_RANGE = 2.0;
 const ATTACK_CD = 1.4; // seconds between attacks
 const STRIKE_AT = 0.55; // seconds into the attack when the hit lands
 const TURN_LERP = 0.15;
 
-// Skeleton enemy with a small state machine: idle → chase → attack → (hit) → dead.
+// Forest guardian with a small state machine: idle → chase → attack → (hit) → dead.
 export class Enemy {
   constructor(gltf, world, x = 0, z = -13) {
     this.world = world;
@@ -34,6 +35,32 @@ export class Enemy {
     this._updateCollider();
 
     if (gltf) this._initModel(gltf);
+    else {
+      // A mushroom guardian with a wind-up animation before each hit.
+      this.guardian = true;
+      this.model = group(this.group);
+      this._modelBaseY = 0;
+      this._time = 0;
+      contact(this.group, 0, 0, 1.98, 1.27);
+      const m = this.model;
+      ball(m, 0xffdbac, 0, 0.67, 0, 0.494, 0.61, 0.427, 18);
+      ball(m, 0xb7474c, 0, 1.25, 0, 0.76, 0.496, 0.68, 22);
+      ball(m, 0xffd98d, 0, 1.107, 0, 0.727, 0.126, 0.66, 18);
+      for (const sign of [-1, 1]) {
+        ball(m, 0x493239, sign * 0.193, 0.792, 0.391, 0.046, 0.09, 0.044);
+        beam(m, 0x57312a, [sign * 0.148, 0.89, 0.398], [sign * 0.283, 0.958, 0.345], 0.029);
+        ball(m, 0x613630, sign * 0.234, 0.135, 0.073, 0.204, 0.136, 0.243);
+        ball(m, 0xda8756, sign * 0.486, 0.58, 0.055, 0.137, 0.187, 0.142);
+      }
+      for (let i = 0; i < 9; i++) {
+        const a = (i * Math.PI * 2) / 9;
+        const o = ball(m, 0xffefbb, Math.sin(a) * 0.622, 1.503, Math.cos(a) * 0.546, 0.11, 0.063, 0.113);
+        o.rotation.order = 'YXZ';
+        o.rotation.y = a;
+        o.rotation.x = 0.86;
+      }
+      batch(m);
+    }
   }
 
   _initModel(gltf) {
@@ -79,6 +106,11 @@ export class Enemy {
   }
 
   _playOnce(name) {
+    if (this.guardian) {
+      this._busy = name;
+      this._elapsed = 0;
+      return true;
+    }
     const action = this._actions && this._actions[name];
     if (!action) return false;
     const prev = this._actions[this._active];
@@ -121,11 +153,23 @@ export class Enemy {
   }
 
   update(dt, player) {
-    if (!this.mixer) return;
+    if (this.guardian) {
+      this._time += dt;
+      this._elapsed = (this._elapsed || 0) + dt;
+      if ((this._busy === 'hit' && this._elapsed > 0.28) || (this._busy === 'attack' && this._elapsed > 0.96))
+        this._busy = null;
+      const jumping = this._busy === 'attack' ? Math.sin(Math.min(1, this._elapsed / 0.62) * Math.PI) : 0;
+      this.model.position.y = 0.037 * Math.abs(Math.sin(this._time * 5)) + 0.47 * jumping;
+      this.model.rotation.x = this._busy === 'hit' ? -0.38 : jumping * 0.31;
+      this.model.scale.y = this.alive
+        ? 1 + 0.027 * Math.sin(this._time * 4)
+        : Math.max(0.001, 1 - this._elapsed * 2);
+      this.group.visible = this.alive || this._elapsed < 0.5;
+    } else if (!this.mixer) return;
     this._cd = Math.max(0, this._cd - dt);
 
     if (!this.alive) {
-      this.mixer.update(dt);
+      this.mixer?.update(dt);
       if (this._lying && this.model) {
         this.model.rotation.x = lerpAngle(this.model.rotation.x, -Math.PI / 2, 0.12);
         this.model.position.y += (this._modelBaseY + 0.25 - this.model.position.y) * 0.12;
@@ -137,7 +181,7 @@ export class Enemy {
     if (!player.alive) {
       this._returnToSpawn(dt);
       this._updateCollider();
-      this.mixer.update(dt);
+      this.mixer?.update(dt);
       return;
     }
 
@@ -153,7 +197,7 @@ export class Enemy {
       }
     } else if (this._busy === 'hit') {
       // brief stagger; wait for it to finish
-    } else if (dist > AGGRO) {
+    } else if (dist > AGGRO || p.z > -11.9 || Math.abs(p.x - 1) > 6) {
       this._play('idle');
     } else if (dist > ATTACK_RANGE) {
       // Chase.
@@ -166,7 +210,7 @@ export class Enemy {
         desired,
         this.radius,
         colliders,
-        this.world.boundaryRadius
+        this.world.boundaryRadius,
       );
       this.group.position.copy(resolved);
       this._play('move');
@@ -184,7 +228,7 @@ export class Enemy {
     }
 
     this._updateCollider();
-    this.mixer.update(dt);
+    this.mixer?.update(dt);
   }
 
   reset() {
@@ -200,6 +244,7 @@ export class Enemy {
       this.model.rotation.x = 0;
       this.model.position.y = this._modelBaseY;
     }
+    this.group.visible = true;
     this.group.position.copy(this._spawn);
     this._updateCollider();
     if (this._actions) {
@@ -223,7 +268,7 @@ export class Enemy {
     const desired = pos.clone().addScaledVector(dir, SPEED * 0.6 * dt);
     const colliders = this.world.colliders.filter((c) => c !== this.collider);
     this.group.position.copy(
-      resolveMovement(pos, desired, this.radius, colliders, this.world.boundaryRadius)
+      resolveMovement(pos, desired, this.radius, colliders, this.world.boundaryRadius),
     );
     this._play('move');
   }

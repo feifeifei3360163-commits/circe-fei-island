@@ -1,61 +1,36 @@
 import { Game } from './core/Game.js';
 import { LoadingScreen } from './ui/LoadingScreen.js';
-import { applyDom } from './core/i18n.js';
 import { Ambience } from './core/Ambience.js';
 import { IslandPortfolio } from './ui/IslandPortfolio.js';
 
-// The island is built entirely from local Three.js geometry. Avoid remote GLB
-// requests at startup so GitHub Pages can open the scene reliably on slow networks.
-function showStartupError(error) {
-  console.error('[Circe Fei Island] Startup failed:', error);
-  const loading = document.getElementById('loading');
-  const fallback = document.getElementById('fallback');
-  if (loading) loading.classList.add('hidden');
-  if (fallback) {
-    fallback.classList.remove('hidden');
-    const title = fallback.querySelector('.loading-title');
-    const detail = fallback.querySelector('p[data-i18n="fallback.text"]');
-    if (title) title.textContent = '小岛暂时无法启动';
-    if (detail) {
-      detail.textContent = '启动错误：' + String(error?.stack || error?.message || '未知启动错误').split('\n').slice(0, 5).join(' | ');
-      detail.style.maxWidth = 'min(900px, 90vw)';
-      detail.style.margin = '18px auto';
-      detail.style.fontSize = '14px';
-      detail.style.lineHeight = '1.6';
-      detail.style.overflowWrap = 'anywhere';
-    }
-  }
-}
-
-function boot() {
+const loading = new LoadingScreen();
+const canvas = document.getElementById('game');
+const portfolio = new IslandPortfolio({ ambience: new Ambience() });
+loading.setProgress(0.26);
+requestAnimationFrame(() => {
   try {
-    applyDom();
-    const loading = new LoadingScreen();
-    loading.setProgress(0.35);
-    const canvas = document.getElementById('game');
-    canvas.tabIndex = 0;
-
-    const game = new Game(canvas, {});
-    loading.setProgress(0.88);
-    game.paused = false;
+    const game = new Game(canvas);
+    portfolio.attach(game);
+    game.portfolio = portfolio;
+    loading.setProgress(0.85);
     game.start();
-
-    const ambience = new Ambience();
-    new IslandPortfolio({ ambience });
-    loading.setProgress(1);
-    setTimeout(() => loading.hide(), 220);
-    // Enter directly into the island; the guide is available from the book icon.
-    ambience.start();
+    requestAnimationFrame(() => {
+      loading.setProgress(1);
+      loading.hide();
+    });
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      game.paused = true;
+      fallback();
+    });
   } catch (error) {
-    showStartupError(error);
+    console.error(error);
+    fallback();
   }
+});
+function fallback() {
+  loading.hide();
+  document.getElementById('fallback').classList.remove('hidden');
+  document.getElementById('app').classList.add('roaming');
+  document.querySelectorAll('#map-open,.tools,#touch-controls').forEach((el) => el.classList.add('hidden'));
 }
-
-window.addEventListener('error', event => {
-  console.error('[Circe Fei Island] Runtime error:', event.error || event.message);
-});
-window.addEventListener('unhandledrejection', event => {
-  console.error('[Circe Fei Island] Unhandled promise rejection:', event.reason);
-});
-
-boot();

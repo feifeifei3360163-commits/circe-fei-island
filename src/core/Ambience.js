@@ -5,6 +5,7 @@ export class Ambience {
     this.waves = makeLoop('assets/audio/waves.mp3', 0.35);
     this.gulls = makeLoop('assets/audio/seagulls.mp3', 0.18);
     this._started = false;
+    this.enabled = false;
   }
 
   start() {
@@ -29,7 +30,7 @@ function makeLoop(src, volume) {
   const a = new Audio(src);
   a.loop = true;
   a.volume = volume;
-  a.preload = 'auto';
+  a.preload = 'none';
   return a;
 }
 

@@ -1,176 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
-    <title>Circe Fei Island · Explore & Grow</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffd592" />
+    <title>circe fei Island · 樱花小岛</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app">
-      <canvas id="game"></canvas>
-
-      <!-- Loading screen -->
+    <main id="app">
+      <canvas id="game" aria-label="樱花小岛。用方向键移动，按 E 互动，按 H 查看指南。"></canvas>
       <div id="loading" class="overlay">
-        <div class="loading-box">
-          <h1 class="loading-title" data-i18n="loading.title">Loading the island…</h1>
-          <div class="progress"><div id="progress-bar" class="progress-bar"></div></div>
-          <p id="progress-label" class="progress-label">0%</p>
-        </div>
+        <section>
+          <h1>circe fei Island ♡</h1>
+          <div class="progress"><div id="progress-bar"></div></div>
+          <p>正在登岛　<span id="progress-label">0%</span></p>
+        </section>
       </div>
-
-      <!-- WebGL fallback -->
-      <div id="fallback" class="overlay hidden">
-        <div class="loading-box">
-          <h1 class="loading-title" data-i18n="fallback.title">Your browser does not support WebGL</h1>
-          <p data-i18n="fallback.text">The 3D experience can't be shown. You can see my portfolio here:</p>
-          <p>
-            <a id="fallback-link" href="https://github.com/feifeifei3360163-commits/circe-fei-island">查看项目仓库</a>
-            &nbsp;·&nbsp;
-            <a href="https://github.com/feifeifei3360163-commits/circe-fei-island">项目主页</a>
-          </p>
-        </div>
+      <section id="fallback" class="hidden">
+        <h1>circe fei Island</h1>
+        <p>当前浏览器无法显示 3D 场景。你可以浏览下方的作品集，或开启硬件加速后再试。</p>
+        <button onclick="location.reload()">重新登岛</button>
+      </section>
+      <div class="welcome-sign" aria-label="Welcome to circe fei Island">
+        <svg viewBox="0 0 284 98" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M7 74V42Q7 23 26 23H36Q36 4 59 4H225Q246 4 248 23H258Q277 23 277 42V74Q277 92 257 92H27Q7 92 7 74Z"
+            fill="#fbd394"
+            stroke="#a96431"
+            stroke-width="7"
+          />
+          <path
+            d="M7 74V42Q7 23 26 23H36Q36 4 59 4H225Q246 4 248 23H258Q277 23 277 42V74Q277 92 257 92H27Q7 92 7 74Z"
+            fill="#ffd594"
+            stroke="#efb473"
+            stroke-width="5"
+          />
+          <path
+            d="M13 45Q13 29 26 29H42Q43 10 60 10H224Q241 10 242 29H256Q272 29 271 45"
+            fill="none"
+            stroke="#ffe9b6"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+          <path
+            d="M14 55q24-4 53 0m-34 25q48-3 78 1m109-33q23-2 50 0m-77-29h39"
+            fill="none"
+            stroke="#e9af62"
+            opacity=".48"
+            stroke-width="1.6"
+          />
+        </svg>
+        <span>Welcome to</span><b>circe fei Island <i>♡</i></b>
       </div>
-
-      <!-- Intro modal (shown after loading) -->
-      <div id="intro" class="overlay hidden">
-        <div class="modal-card">
-          <div class="lang-switch">
-            <button class="lang-btn" data-lang="zh">中文</button>
-            <button class="lang-btn" data-lang="en">English</button>
-            <button class="lang-btn" data-lang="es">Español</button>
-          </div>
-          <h1 class="modal-title" data-i18n="intro.title">Circe Fei Island</h1>
-          <p class="modal-about" data-i18n="intro.about">
-            你好，我是吴怡霏，南京农业大学金融学院金融学专业学生（2026级，261班）。
-            我正在学习 Python，探索金融、AI Agent、科研实践与创意表达。
-            Carpe Diem · 珍惜当下。欢迎来到我的创意小岛。
-          </p>
-          <div class="controls-block">
-            <div class="controls-col">
-              <h2 class="controls-head" data-i18n="intro.controls.desktop">Keyboard / Mouse</h2>
-              <ul class="controls-list">
-                <li><span class="key" data-i18n="key.wasd">WASD / Arrows</span> <span data-i18n="ctrl.move">Move</span></li>
-                <li><span class="key" data-i18n="key.wheel">Wheel</span> <span data-i18n="ctrl.zoom">Camera zoom</span></li>
-                <li><span class="key" data-i18n="key.rightBtn">Right button</span> <span data-i18n="ctrl.rotate">Rotate camera</span></li>
-                
-                <li><span class="key" data-i18n="key.spaceE">Space / E</span> <span data-i18n="ctrl.talk">Talk</span></li>
-              </ul>
-            </div>
-            <div class="controls-col">
-              <h2 class="controls-head" data-i18n="intro.controls.mobile">Mobile</h2>
-              <ul class="controls-list">
-                <li><span class="key" data-i18n="key.joystick">Joystick</span> <span data-i18n="ctrl.joystick">Move</span></li>
-                <li><span class="key" data-i18n="key.buttonA">Button A</span> <span>互动 / 查看内容</span></li>
-              </ul>
-            </div>
-          </div>
-          <p class="modal-contact">
-            <span>个人方向：</span>
-            <span>金融学 · Python 与 AI 探索 · 科研实践 · 创意表达</span>
-          </p>
-          <p class="modal-contact">
-            <span data-i18n="intro.repo">Code:</span>
-            <a id="intro-repo" href="https://github.com/feifeifei3360163-commits/circe-fei-island" target="_blank" rel="noopener">Circe Fei Island · GitHub</a>
-          </p>
-          <button id="intro-start" class="respawn-btn" data-i18n="btn.start">Start</button>
-        </div>
-      </div>
-
-      <!-- Player energy (health) bar -->
-      <div id="hud" class="hud">
-        <div class="energy-label" data-i18n="hud.energy">Energy</div>
-        <div class="energy"><div id="energy-fill" class="energy-fill"></div></div>
-      </div>
-
-      <div class="farm-hud" aria-live="polite"><span>🌱 花园收获</span><strong id="harvest-count">0</strong></div>
-      <div id="farm-notice" class="farm-notice" role="status"></div>
-
-      <!-- Death overlay -->
-      <div id="death" class="overlay hidden">
-        <div class="loading-box">
-          <h1 class="loading-title" data-i18n="death.title">You have fallen…</h1>
-          <button id="respawn-btn" class="respawn-btn" data-i18n="btn.respawn">Respawn</button>
-        </div>
-      </div>
-
-      <!-- Interaction prompt -->
-      <div id="prompt" class="prompt hidden">
-        <span class="prompt-key" data-i18n="prompt.action">Action</span>
-        <span id="prompt-text" data-i18n="prompt.talk">Talk</span>
-      </div>
-
-      <!-- Dialogue box -->
-      <div id="dialogue" class="dialogue hidden">
-        <div class="dialogue-name" id="dialogue-name"></div>
-        <div class="dialogue-text" id="dialogue-text"></div>
-        <div class="dialogue-hint" id="dialogue-hint" data-i18n="dialogue.continue">▶ continue</div>
-      </div>
-
-      <!-- Touch controls (mounted only on touch devices) -->
-      <div id="touch-controls" class="touch-controls hidden">
-        <div id="joystick-zone" class="joystick-zone"></div>
-        <button id="action-button" class="action-button" aria-label="互动">A</button>
-      </div>
-
-      <!-- Circe Fei Island portfolio layer -->
-      <header class="island-topbar">
-        <a class="island-brand" href="#" aria-label="Circe Fei Island 首页">
-          <span class="brand-avatar">霏</span>
-          <span class="brand-copy"><strong>Circe Fei Island</strong><small>吴怡霏 · 个人数字岛屿</small></span>
-        </a>
-        <div class="topbar-actions">
-          <button class="icon-pill" id="help-open" aria-label="游览指南" title="游览指南">📖</button>
-          <button class="icon-pill" data-open-section="map" aria-label="岛屿地图" title="岛屿地图">🗺️</button>
-          <button class="icon-pill" id="sound-toggle" aria-label="环境音开关" title="环境音">♫</button>
-        </div>
-      </header>
-
-      <div class="welcome-sign" aria-hidden="true">
-        <span>WELCOME TO</span><strong>Circe Fei Island ♡</strong>
-      </div>
-
-      <nav class="island-nav" aria-label="岛屿导航">
-        <button data-open-section="about"><span>☼</span><b>About Me</b><small>ABOUT THE ISLANDER</small></button>
-        <button data-open-section="research"><span>✿</span><b>Research</b><small>LEARNING GARDEN</small></button>
-        <button data-open-section="projects"><span>⌂</span><b>Projects</b><small>PROJECT WORKSHOP</small></button>
-        <button data-open-section="skills"><span>✧</span><b>Skills</b><small>SKILLS COLLECTION</small></button>
-        <button data-open-section="gallery"><span>▧</span><b>Gallery</b><small>INSPIRATION GALLERY</small></button>
-      </nav>
-
-      <div class="island-footer">
-        <button id="map-open" class="mini-map" aria-label="打开岛屿地图">
-          <span class="mini-map-label">MY LITTLE ISLAND</span>
-          <svg viewBox="0 0 220 142" role="img" aria-hidden="true">
-            <rect x="5" y="5" width="210" height="132" rx="20" fill="#9ed79b"/>
-            <path d="M20 27 Q58 8 94 25 T196 22 M18 116 Q60 132 94 112 T202 112" fill="none" stroke="#6da96b" stroke-width="13" stroke-linecap="round"/>
-            <path d="M25 70 C55 48 72 88 106 68 S158 42 193 73" fill="none" stroke="#f7d49a" stroke-width="13" stroke-linecap="round"/>
-            <path d="M108 118 C91 94 124 87 110 67 S103 38 123 19" fill="none" stroke="#f7d49a" stroke-width="10" stroke-linecap="round"/>
-            <path d="M22 43 l12 -10 12 10 -12 10z M177 37 l12 -10 12 10 -12 10z M38 102 l12 -10 12 10 -12 10z M168 100 l12 -10 12 10 -12 10z" fill="#dca36a"/>
-            <circle cx="111" cy="69" r="13" fill="#fff3d8" stroke="#d98d72" stroke-width="4"/>
-            <path d="M111 61 C101 61 99 72 111 82 C123 72 121 61 111 61Z" fill="#e86f70"/>
+      <nav class="tools" aria-label="小岛工具">
+        <button
+          id="help-open"
+          data-open-section="help"
+          title="游览指南与环境音 (H)"
+          aria-label="游览指南与环境音"
+        >
+          <svg viewBox="0 0 32 32">
+            <path d="M2 7q8-3 14 1 7-4 14-1v20q-7-3-14 0-7-3-14 0z" fill="#e7cda9" />
+            <path d="M3 5q7-3 13 1 6-4 13-1v19q-7-3-13 1-6-4-13-1z" fill="#fff9e6" />
+            <path d="M16 6v19M6 9q3-1 7 .4M6 13q3-1 7 .4M19 9q3-1 7-.4M19 13q3-1 7-.4" opacity=".56" />
           </svg>
-          <span class="mini-map-caption">✦ Explore the island</span>
         </button>
-        <span class="explore-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE · RIGHT-DRAG TO LOOK · SCROLL TO ZOOM</span>
+        <button data-open-section="map" aria-label="岛屿地图" title="岛屿地图 (M)">
+          <svg viewBox="0 0 32 32">
+            <path d="M2 8l9-4 10 4 9-4v20l-9 4-10-4-9 4z" fill="#fff9e6" />
+            <path d="M11 4v20M21 8v20" />
+            <path d="M6 20q5-13 9-5t11-5" stroke-dasharray="1 3" />
+            <path d="M23 9l5 4m-5 0 5-4" />
+          </svg>
+        </button>
+        <button id="paw" data-open-section="life" aria-label="岛民手记、农场与挑战" title="岛民手记">
+          <svg viewBox="0 0 32 32" fill="#bc8c59" stroke="none">
+            <ellipse cx="5" cy="13" rx="3" ry="4.3" transform="rotate(-24 5 13)" />
+            <ellipse cx="12" cy="8" rx="3" ry="4.4" />
+            <ellipse cx="21" cy="8" rx="3" ry="4.4" />
+            <ellipse cx="27" cy="13" rx="3" ry="4.3" transform="rotate(24 27 13)" />
+            <path d="M6 22q0-3 6-8 4-4 8 0 9 8 4 12-2 2-8 1-10 2-10-5" />
+            <path d="M12 21q4 6 8 0" fill="none" stroke="#fff3d8" stroke-width="2" />
+          </svg>
+        </button>
+      </nav>
+      <nav class="island-nav" aria-label="作品集">
+        <button data-open-section="about" aria-label="About Me 关于我">About Me</button>
+        <button data-open-section="research" aria-label="Research 研究与学习">Research</button>
+        <button data-open-section="projects" aria-label="Projects 项目工坊">Projects</button>
+        <button data-open-section="skills" aria-label="Skills 技能花园">Skills</button>
+        <button data-open-section="gallery" aria-label="Gallery 灵感画廊">Gallery</button>
+      </nav>
+      <button id="map-open" data-open-section="map" aria-label="打开岛屿地图">
+        <canvas id="minimap" width="432" height="308"></canvas><span id="pin"></span>
+      </button>
+      <div id="hud" class="hidden">
+        体力
+        <div class="energy"><div id="energy-fill"></div></div>
+        <span id="foe-health"></span>
       </div>
-
-      <div id="portfolio-panel" class="portfolio-panel hidden" role="dialog" aria-modal="true" aria-labelledby="panel-title">
-        <div class="panel-backdrop" data-panel-close></div>
-        <article class="panel-card">
+      <div class="farm-hud hidden">番茄篮 · <strong id="harvest-count">0</strong></div>
+      <div id="farm-notice" role="status"></div>
+      <button id="prompt" class="hidden"><kbd>E</kbd><span id="prompt-text"></span></button>
+      <button id="dialogue" class="hidden">
+        <b id="dialogue-name"></b><span id="dialogue-text"></span><small>继续　▸</small>
+      </button>
+      <div id="touch-controls" class="hidden">
+        <div id="joystick-zone"></div>
+        <button id="action-button" aria-label="互动">A</button
+        ><button id="attack" aria-label="攻击">B</button>
+      </div>
+      <div id="death" class="overlay hidden">
+        <section>
+          <h2>在树荫下歇一会儿</h2>
+          <p>恢复体力后，可以再去挑战森林守卫。</p>
+          <button id="respawn-btn">回到小桥旁</button>
+        </section>
+      </div>
+      <dialog id="portfolio-panel" aria-labelledby="panel-title">
+        <article>
           <button class="panel-close" data-panel-close aria-label="关闭">×</button>
-          <div class="panel-kicker">CIRCE FEI ISLAND · <span id="panel-eyebrow">ISLAND JOURNAL</span></div>
-          <h2 id="panel-title">关于我</h2>
-          <p id="panel-intro" class="panel-intro"></p>
-          <div id="panel-content" class="panel-content"></div>
-          <div class="panel-bottom"><span>慢慢探索，岛屿会持续生长。</span><button data-panel-close>返回小岛 ↗</button></div>
+          <div id="panel-eyebrow"></div>
+          <h2 id="panel-title"></h2>
+          <p id="panel-intro"></p>
+          <div id="panel-content"></div>
+          <footer><button data-panel-close>返回小岛</button></footer>
         </article>
-      </div>
-    </div>
-
+      </dialog>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

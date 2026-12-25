@@ -17,8 +17,8 @@ export class TouchControls {
       zone: this.zone,
       mode: 'static',
       position: { left: '50%', top: '50%' },
-      color: '#23324a',
-      size: 110,
+      color: '#fef5da',
+      size: 103,
     });
 
     this.joystick.on('move', (_evt, data) => {
@@ -28,18 +28,9 @@ export class TouchControls {
     });
     this.joystick.on('end', () => this.input.setTouchMove(0, 0));
 
-    const press = (e) => {
+    this.button.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      this.input.setTouchInteract(true);
-    };
-    const release = (e) => {
-      e.preventDefault();
-      this.input.setTouchInteract(false);
-    };
-    this.button.addEventListener('touchstart', press, { passive: false });
-    this.button.addEventListener('touchend', release, { passive: false });
-    this.button.addEventListener('touchcancel', release, { passive: false });
-    this.button.addEventListener('mousedown', press);
-    this.button.addEventListener('mouseup', release);
+      this.input.tap();
+    });
   }
 }

@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "nipplejs": "^0.10.2",
-    "three": "^0.169.0"
+    "three": "^0.169.0",
+    "@fontsource/itim": "5.3.1"
   },
   "devDependencies": {
     "vite": "^5.4.0"

@@ -13,6 +13,18 @@ export class Input {
     this._touchInteract = false;
 
     this._bindKeyboard();
+    window.addEventListener('blur', () => this.reset());
+  }
+
+  reset() {
+    this._keys.clear();
+    this._touchMove = { x: 0, y: 0 };
+    this._keyMove = { x: 0, y: 0 };
+    this._keyInteract = this._touchInteract = this._prevInteract = this._tap = false;
+  }
+
+  tap() {
+    this._tap = true;
   }
 
   isTouchDevice() {
@@ -34,6 +46,8 @@ export class Input {
       this._keyMove = { x, y };
     };
     window.addEventListener('keydown', (e) => {
+      if (e.target.closest?.('dialog, button')) return;
+      if (!e.repeat && ['KeyE', 'Space', 'Enter'].includes(e.code)) this.tap();
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
         e.preventDefault();
       }
@@ -93,7 +107,8 @@ export class Input {
     this.state.moveX = x;
     this.state.moveY = y;
     this.state.interactPressed = interact;
-    this.state.interactJustPressed = interact && !this._prevInteract;
+    this.state.interactJustPressed = this._tap || (interact && !this._prevInteract);
+    this._tap = false;
     this._prevInteract = interact;
   }
 }

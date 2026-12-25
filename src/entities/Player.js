@@ -1,5 +1,6 @@
+import { doll } from './Doll.js';
 import * as THREE from 'three';
-import { toonMaterial, addOutline, toonify, cloneModel, normalizeModel } from '../core/toon.js';
+import { toonify, cloneModel, normalizeModel } from '../core/toon.js';
 import { resolveMovement } from '../world/collision.js';
 
 const SPEED = 3.5; // units/sec
@@ -14,17 +15,17 @@ const STRIKE_END = 0.45;
 export class Player {
   constructor(heroGltf = null) {
     this.group = new THREE.Group();
-    this.radius = 0.5;
+    this.radius = 0.27;
     this.moving = false;
     this._bob = 0;
 
     if (heroGltf) {
       this._initModel(heroGltf);
     } else {
-      this._initPlaceholder();
+      this._initIslandAvatar();
     }
 
-    this.group.position.set(0, 0, 8);
+    this.group.position.set(0, 0, 5);
     this._spawn = this.group.position.clone();
     this._faceYaw = null;
 
@@ -49,34 +50,9 @@ export class Player {
     this._faceYaw = null;
   }
 
-  _initPlaceholder() {
-    const skin = toonMaterial(0xffd5b6);
-    const dress = toonMaterial(0x9bb8df);
-    const dark = toonMaterial(0x644b40);
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34,0.55,5,10),dress);
-    body.position.y=0.68; body.castShadow=true; this.body=body;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.31,16,12),skin);
-    head.position.y=1.32; head.castShadow=true;
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.33,14,10),dark);
-    hair.position.set(0,1.48,-0.045); hair.scale.set(1.02,0.85,1.05);
-    const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.25,12,9),dark);
-    backHair.position.set(0,1.25,-0.18); backHair.scale.set(0.9,1.05,0.75);
-    const hat = new THREE.Group();
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.53,0.58,0.09,18),toonMaterial(0xe9c98b));
-    brim.position.y=1.67;
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.34,0.3,14),toonMaterial(0xf2dba7));
-    crown.position.y=1.83;
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.345,0.345,0.055,14),toonMaterial(0xb9785b));
-    band.position.y=1.7; hat.add(brim,crown,band);
-    const legs=[];
-    for(const x of [-0.14,0.14]){
-      const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.085,0.34,8),skin);
-      leg.position.set(x,0.19,0); this.group.add(leg); legs.push(leg);
-      const shoe=new THREE.Mesh(new THREE.SphereGeometry(0.12,9,7),dark);
-      shoe.position.set(x,0.06,0.05); shoe.scale.set(1,0.55,1.35); this.group.add(shoe);
-    }
-    this.group.add(body,head,hair,backHair,hat);
-    this.body=body; this.legs=legs;
+  _initIslandAvatar() {
+    this.avatar = doll(this.group);
+    this.group.rotation.y = Math.PI;
   }
 
   _initModel(gltf) {
@@ -104,6 +80,11 @@ export class Player {
   }
 
   _playOnce(name) {
+    if (this.avatar) {
+      this._oneShot = name;
+      this._elapsed = 0;
+      return true;
+    }
     const action = this._actions && this._actions[name];
     if (!action) return false;
     const prev = this._actions[this._active];
@@ -226,7 +207,7 @@ export class Player {
 
     // Mid-attack: walking cancels the swing and returns to normal movement.
     if (this._oneShot === 'attack') {
-      if (mag > 0.01) {
+      if (mag > 0.01 && !this.avatar) {
         if (this._actions.attack) this._actions.attack.fadeOut(0.1);
         this._oneShot = null;
         this._attackTime = null;
@@ -248,7 +229,7 @@ export class Player {
         desired,
         this.radius,
         world.colliders,
-        world.boundaryRadius
+        world.boundaryRadius,
       );
       this.group.position.copy(resolved);
 
@@ -273,14 +254,22 @@ export class Player {
       }
       return;
     }
-    // Placeholder bob when no skinned model is loaded.
-    if (this.moving) {
-      this._bob += dt * 12;
-      this.body.position.y = 0.8 + Math.abs(Math.sin(this._bob)) * 0.08;
-    } else {
-      this._bob = 0;
-      this.body.position.y = 0.8 + Math.sin(performance.now() * 0.002) * 0.02;
+    this._bob += dt;
+    if (this._attackTime != null) this._attackTime += dt;
+    if (this._oneShot && this.alive) {
+      this._elapsed += dt;
+      if (this._elapsed >= (this._oneShot === 'hit' ? 0.24 : 0.52)) {
+        this._oneShot = null;
+        this._attackTime = null;
+      }
     }
+    this.avatar.animate(
+      this._bob,
+      this.moving,
+      this._attackTime == null ? null : this._attackTime / 0.52,
+      this._oneShot === 'hit',
+      !this.alive,
+    );
   }
 
   get position() {

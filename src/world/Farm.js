@@ -1,225 +1,113 @@
 import * as THREE from 'three';
+import { group, box, ball, beam, cyl, bounds, batch, contact, ring, fence, pi } from './Kit.js';
+import { patch, tree, flower } from './Botany.js';
 
 export class Farm {
   constructor() {
-    this.group = new THREE.Group();
+    this.group = group();
+    this.colliders = [];
     this.harvested = 0;
     this.plots = [];
-    this.notice = '走近菜地，按 E 种下种子';
+    this.notice = '';
     this.noticeTimer = 0;
-    this._buildGarden();
-  }
-
-  _mat(color) { return new THREE.MeshToonMaterial({ color }); }
-
-  _buildGarden() {
-    const wood = this._mat(0x9b6946);
-    const soil = this._mat(0x765039);
-    const grass = this._mat(0x78ad68);
-    const clearing = new THREE.Mesh(new THREE.CircleGeometry(5.2, 40), grass);
-    clearing.rotation.x = -Math.PI / 2;
-    clearing.position.set(13.8, 0.025, -1);
-    this.group.add(clearing);
-
-    for (let i = 0; i < 5; i++) {
-      const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.12, 8), this._mat(0xd7cfb7));
-      stone.position.set(10.2 + i * 0.72, 0.08, 3.1 - i * 0.72);
-      stone.rotation.y = i * 0.3;
-      this.group.add(stone);
+    const scenery = group(this.group);
+    const boards = 0xbe7d41;
+    for (const [x, z] of [
+      [12.1, -2.8],
+      [15.2, -2.8],
+      [12.1, 0.8],
+      [15.2, 0.8],
+    ]) {
+      const bed = group(scenery, x, 0, z);
+      contact(bed, 0, 0, 3.58, 3.18);
+      box(bed, 0x865331, 0, 0.117, 0, 2.43, 0.215, 2.15, 0.06);
+      for (const side of [-1, 1]) {
+        box(bed, boards, 0, 0.19, side * 1.07, 2.54, 0.22, 0.13, 0.03);
+        box(bed, boards, side * 1.21, 0.19, 0, 0.13, 0.22, 2.14, 0.03);
+      }
+      for (let j = -2; j <= 2; j++) ball(bed, 0x9b5f3d, 0, 0.212, j * 0.386, 1.14, 0.072, 0.188);
+      const marker = group(bed, 0.849, 0.31, 1.01);
+      cyl(marker, boards, 0, 0.236, 0, 0.043, 0.054, 0.49);
+      box(marker, 0xf3be74, 0, 0.451, 0, 0.488, 0.38, 0.094, 0.04);
+      ball(marker, 0xec5633, 0, 0.435, 0.058, 0.11, 0.093, 0.044);
+      flower(marker, 0, 0.51, 0.092, 0.075, 0x498639);
+      const crop = group(this.group, x, 0.25, z);
+      this.plots.push({ x, z, crop, stage: 0, growTime: 0 });
+      this.colliders.push(bounds(x, z, 2.38, 2.09, 0.4));
     }
-
-    const positions = [[12.1, -2.8], [15.2, -2.8], [12.1, 0.8], [15.2, 0.8]];
-    positions.forEach(([x, z], index) => {
-      const bed = new THREE.Group();
-      bed.position.set(x, 0, z);
-      const soilMesh = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.22, 2.25), soil);
-      soilMesh.position.y = 0.16;
-      soilMesh.castShadow = true;
-      bed.add(soilMesh);
-
-      const rails = [
-        [0, 0.27, -1.13, 2.55, 0.16, 0.12], [0, 0.27, 1.13, 2.55, 0.16, 0.12],
-        [-1.22, 0.27, 0, 0.12, 0.16, 2.25], [1.22, 0.27, 0, 0.12, 0.16, 2.25],
-      ];
-      rails.forEach(([px, py, pz, sx, sy, sz]) => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), wood);
-        rail.position.set(px, py, pz);
-        rail.castShadow = true;
-        bed.add(rail);
-      });
-
-      const crop = new THREE.Group();
-      crop.position.y = 0.3;
-      bed.add(crop);
-      const sign = new THREE.Group();
-      const board = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.1), this._mat(0xf1dfb5));
-      board.position.y = 0.58;
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.65, 6), wood);
-      post.position.set(0, 0.28, 0.12);
-      sign.add(board, post);
-      sign.position.set(0.82, 0, 1.05);
-      bed.add(sign);
-      this.group.add(bed);
-      const plot = { index, x, z, bed, crop, stage: 0, growTime: 0 };
-      this.plots.push(plot);
-      this._drawCrop(plot);
-    });
-
-    const fence = (x1, z1, x2, z2, count) => {
-      for (let i = 0; i <= count; i++) {
-        const t = i / count;
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), wood);
-        post.position.set(x1 + (x2 - x1) * t, 0.4, z1 + (z2 - z1) * t);
-        post.castShadow = true;
-        this.group.add(post);
-      }
-      for (const y of [0.28, 0.58]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x2 - x1, z2 - z1), 0.11, 0.12), wood);
-        rail.position.set((x1 + x2) / 2, y, (z1 + z2) / 2);
-        rail.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
-        this.group.add(rail);
-      }
-    };
-    fence(10.6, -4.5, 17.2, -4.5, 8);
-    fence(17.2, -4.5, 17.2, 2.6, 8);
-    fence(17.2, 2.6, 10.6, 2.6, 8);
-    fence(10.6, 2.6, 10.6, -4.5, 8);
-
-    const scarecrow = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.1, 8), wood);
-    pole.position.y = 1.05;
-    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.34), this._mat(0xe7a66c));
-    shirt.position.y = 1.35;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), this._mat(0xf1d5a6));
-    head.position.y = 2;
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.42, 8), this._mat(0x6d8c58));
-    hat.position.y = 2.38;
-    const arms = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.14), wood);
-    arms.position.y = 1.65;
-    scarecrow.add(pole, shirt, head, hat, arms);
-    scarecrow.position.set(16.4, 0, 1.65);
-    this.group.add(scarecrow);
-
-    this._buildOrchard(wood);
+    for (const [x, z, len, yaw] of [
+      [13.75, -4.57, 6.65, 0],
+      [17.08, -0.98, 7.16, pi / 2],
+      [10.38, -2.82, 3.51, pi / 2],
+      [10.38, 1.11, 1.84, pi / 2],
+    ]) {
+      fence(scenery, x, z, len, Math.ceil(len), 0, yaw);
+      this.colliders.push(bounds(x, z, yaw ? 0.155 : len, yaw ? len : 0.155, 1));
+    }
+    const scare = group(scenery, 16.4, 0, -0.97);
+    cyl(scare, boards, 0, 0.94, 0, 0.079, 0.105, 1.88);
+    beam(scare, boards, [-0.86, 1.35, 0], [0.86, 1.35, 0], 0.048);
+    cyl(scare, 0x508f7c, 0, 1.17, 0, 0.27, 0.384, 0.58);
+    ball(scare, 0xffd884, 0, 1.78, 0, 0.354, 0.37, 0.321, 16);
+    for (const i of [-1, 1]) ball(scare, 0x5e341d, 0.137 * i, 1.79, 0.302, 0.038);
+    cyl(scare, 0xf3b85b, 0, 2.121, 0, 0.277, 0.338, 0.32, 20);
+    cyl(scare, 0xefa354, 0, 2, 0, 0.496, 0.512, 0.055, 24);
+    flower(scare, 0.225, 2.1, 0.233, 0.12, 0xffefdb);
+    tree(this.group, 9.54, 1.18, 1, false);
+    this.colliders.push(bounds(9.54, 1.18, 0.51, 0.51));
+    patch(scenery, 10.44, 2.12, 1.22, 9);
+    patch(scenery, 16.99, 2.48, 0.87, 7);
+    const basket = group(scenery, 16.61, 0, 2.45);
+    cyl(basket, boards, 0, 0.22, 0, 0.394, 0.32, 0.437, 16);
+    ring(basket, 0xffc26c, 0, 0.436, 0, 0.395, 0.044).rotation.x = pi / 2;
+    for (let i = 0; i < 5; i++)
+      ball(basket, 0xef5037, 0.217 * Math.sin(i * 1.254), 0.476, 0.217 * Math.cos(i * 1.254), 0.134);
+    const can = group(scenery, 15.84, 0, 2.55);
+    cyl(can, 0x6ba2a2, 0, 0.222, 0, 0.217, 0.264, 0.436, 18);
+    ring(can, 0x547e7e, 0.19, 0.28, 0, 0.181, 0.032);
+    beam(can, 0x6ba2a2, [-0.12, 0.12, 0], [-0.57, 0.46, 0], 0.069, 0.046);
+    batch(scenery);
   }
-
-  _buildOrchard(wood) {
-    const trunkMat = this._mat(0x8b5d3f);
-    const leafMats = [this._mat(0x6f9e52), this._mat(0x83ad5b), this._mat(0x9cbd6d)];
-    const fruitMat = this._mat(0xe56e55);
-    const fruitHighlight = this._mat(0xf5b56b);
-    const flowerMats = [this._mat(0xf4c4d2), this._mat(0xffe5a6), this._mat(0xf7f0df)];
-    const trunkGeo = new THREE.CylinderGeometry(0.13, 0.2, 1.65, 7);
-    const leafGeo = new THREE.SphereGeometry(0.72, 9, 7);
-    const fruitGeo = new THREE.SphereGeometry(0.13, 8, 7);
-
-    [[9.45, -2.55], [9.45, 1.15]].forEach(([x, z], index) => {
-      const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-      trunk.position.y = 0.82;
-      trunk.castShadow = true;
-      tree.add(trunk);
-
-      for (let i = 0; i < 5; i++) {
-        const crown = new THREE.Mesh(leafGeo, leafMats[(i + index) % leafMats.length]);
-        const angle = i * Math.PI * 0.4;
-        crown.position.set(Math.cos(angle) * 0.42, 1.75 + (i % 2) * 0.28, Math.sin(angle) * 0.42);
-        crown.scale.set(1, 0.82, 1);
-        crown.castShadow = true;
-        tree.add(crown);
-
-        if (i < 4) {
-          const fruit = new THREE.Mesh(fruitGeo, index ? fruitHighlight : fruitMat);
-          fruit.position.set(Math.cos(angle) * 0.86, 1.55 + (i % 2) * 0.3, Math.sin(angle) * 0.86);
-          tree.add(fruit);
+  _drawCrop(plot) {
+    const { stage, crop } = plot;
+    crop.traverse((o) => {
+      if (o.isInstancedMesh) o.dispose();
+    });
+    crop.clear();
+    if (!stage) return;
+    for (const x of [-0.66, 0, 0.66])
+      for (const z of [-0.413, 0.413]) {
+        const o = group(crop, x, 0, z);
+        o.scale.setScalar([0, 0.37, 0.8, 1][stage]);
+        cyl(o, 0x659d37, 0, 0.361, 0, 0.024, 0.04, 0.72, 7);
+        for (const s of [-1, 1]) {
+          ball(o, 0x75a842, s * 0.134, 0.51 + s * 0.117, 0, 0.208, 0.061, 0.133, 8).rotation.z = s * 0.52;
+          if (stage === 3) {
+            ball(o, 0xe94928, s * 0.127, 0.346, 0.086, 0.151, 0.149, 0.15, 12);
+            flower(o, s * 0.127, 0.484, 0.086, 0.111, 0x417d3e, new THREE.Vector3(0, 1, 0.2));
+          }
         }
       }
-      tree.position.set(x, 0, z);
-      this.group.add(tree);
-
-      // Flower tufts and tiny stones soften the edge between orchard and path.
-      for (let i = 0; i < 9; i++) {
-        const angle = i * 2.399 + index;
-        const radius = 0.7 + (i % 3) * 0.2;
-        const flower = new THREE.Mesh(
-          new THREE.SphereGeometry(0.105, 7, 6),
-          flowerMats[i % flowerMats.length]
-        );
-        flower.position.set(x + Math.cos(angle) * radius, 0.13, z + Math.sin(angle) * radius);
-        flower.scale.y = 0.65;
-        this.group.add(flower);
-      }
-    });
-
-    // A small harvest basket beside the beds gives the farm a lived-in focal point.
-    const basket = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.3, 9), this._mat(0xb47a45));
-    base.position.y = 0.18;
-    basket.add(base);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.055, 5, 12), this._mat(0xd49a5c));
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.34;
-    basket.add(rim);
-    for (let i = 0; i < 4; i++) {
-      const tomato = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 7), fruitMat);
-      tomato.position.set(Math.cos(i * Math.PI / 2) * 0.17, 0.42 + (i % 2) * 0.05, Math.sin(i * Math.PI / 2) * 0.17);
-      basket.add(tomato);
-    }
-    basket.position.set(17.7, 0, 0.9);
-    this.group.add(basket);
-
-    // A small watering can is decorative; watering is still performed with the existing E action.
-    const can = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.42, 8), this._mat(0x8aa8a0));
-    body.rotation.z = Math.PI / 2;
-    body.position.y = 0.27;
-    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.08, 0.55, 7), this._mat(0x8aa8a0));
-    spout.rotation.z = -Math.PI / 3;
-    spout.position.set(0.34, 0.42, 0);
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 5, 10, Math.PI), this._mat(0x6d8982));
-    handle.position.set(-0.05, 0.48, 0);
-    can.add(body, spout, handle);
-    can.position.set(17.75, 0, -0.2);
-    this.group.add(can);
+    batch(crop);
   }
 
-  _drawCrop(plot) {
-    plot.crop.clear();
-    const leaf = this._mat(plot.stage >= 2 ? 0x4f9b58 : 0x79b85d);
-    const stem = this._mat(0x568c49);
-    const fruit = this._mat(0xe87957);
-    if (plot.stage === 0) return;
-    const height = plot.stage === 1 ? 0.25 : plot.stage === 2 ? 0.58 : 0.82;
-    for (let i = 0; i < 5; i++) {
-      const x = (i % 3 - 1) * 0.52;
-      const z = (Math.floor(i / 3) - 0.5) * 0.62;
-      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, height, 6), stem);
-      stalk.position.set(x, height / 2, z);
-      plot.crop.add(stalk);
-      const leafMesh = new THREE.Mesh(new THREE.SphereGeometry(plot.stage === 1 ? 0.13 : 0.2, 8, 6), leaf);
-      leafMesh.scale.set(1.5, 0.55, 0.8);
-      leafMesh.position.set(x + 0.13, height * 0.72, z);
-      plot.crop.add(leafMesh);
-      if (plot.stage === 3) {
-        const tomato = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), fruit);
-        tomato.position.set(x - 0.08, height * 0.68, z + 0.12);
-        plot.crop.add(tomato);
-      }
-    }
-  }
-
-  nearest(position, range = 2.8) {
+  nearest(position, range = 2.32) {
     let nearest = null;
     let best = range;
     for (const plot of this.plots) {
       const d = Math.hypot(position.x - plot.x, position.z - plot.z);
-      if (d < best) { best = d; nearest = plot; }
+      if (d < best) {
+        best = d;
+        nearest = plot;
+      }
     }
     return nearest;
   }
 
   promptFor(plot) {
-    return plot ? ['种下种子', '给幼苗浇水', '作物生长中…', '收获蔬菜'][plot.stage] : '';
+    return plot
+      ? ['种下种子', '给幼苗浇水', `生长中 · ${Math.ceil(18 - plot.growTime)} 秒`, '收获蔬菜'][plot.stage]
+      : '';
   }
 
   interact(position) {
@@ -240,7 +128,7 @@ export class Farm {
       plot.stage = 0;
       plot.growTime = 0;
       this.harvested += 1;
-      this.notice = `收获成功！已收获 ${this.harvested} 份蔬菜 🥕`;
+      this.notice = `收获成功！已收获 ${this.harvested} 份番茄`;
     }
     this._drawCrop(plot);
     this.noticeTimer = 3.2;
@@ -261,14 +149,14 @@ export class Farm {
         if (plot.growTime >= 18) {
           plot.stage = 3;
           this._drawCrop(plot);
-          this.notice = '蔬菜成熟啦！快来收获吧 🍅';
+          this.notice = '番茄成熟啦！快来收获吧 🍅';
           this.noticeTimer = 4;
         }
       }
     }
     const notice = document.getElementById('farm-notice');
     if (notice) {
-      notice.textContent = this.notice;
+      if (notice.textContent !== this.notice) notice.textContent = this.notice;
       notice.classList.toggle('visible', this.noticeTimer > 0);
     }
   }

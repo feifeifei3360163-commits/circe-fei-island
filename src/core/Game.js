@@ -1,8 +1,9 @@
+import { updatePin } from '../ui/Map.js';
 import * as THREE from 'three';
 import { Input } from './Input.js';
-import { Island } from '../world/Island.js';
-import { Village } from '../world/Village.js';
-import { Decorations } from '../world/Decorations.js';
+import { Island, elevation } from '../world/Island.js';
+import { Village, HOMES } from '../world/Village.js';
+import { bounds } from '../world/Kit.js';
 import { Campfire } from '../world/Campfire.js';
 import { Farm } from '../world/Farm.js';
 import { WorldLife } from '../world/WorldLife.js';
@@ -17,11 +18,11 @@ import { NPCS } from '../data/npcs.js';
 import { RiverGarden } from '../world/RiverGarden.js';
 import { StorybookGarden } from '../world/StorybookGarden.js';
 
-const INTERACT_RANGE = 2.6;
-const CAMERA_OFFSET = new THREE.Vector3(0, 8.2, 13.2);
+const INTERACT_RANGE = 1.86;
+const CAMERA_OFFSET = new THREE.Vector3(0, 4.35, 8.7);
 const CAMERA_LERP = 0.08;
 const ZOOM_MIN = 0.5;
-const ZOOM_MAX = 2.2;
+const ZOOM_MAX = 1.84;
 const ZOOM_STEP = 0.12;
 const ZOOM_LERP = 0.15;
 const ORBIT_SENS = 0.005; // radians per pixel of horizontal drag
@@ -34,36 +35,35 @@ export class Game {
     this.canvas = canvas;
     this.models = models;
     this.canvas.tabIndex = 0;
-    this.canvas.addEventListener('pointerdown', () => { this.canvas.focus({ preventScroll: true }); });
+    this.canvas.addEventListener('pointerdown', () => {
+      this.canvas.focus({ preventScroll: true });
+    });
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = false;
+    this._shadowTimer = 0;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xa3d9f3);
     this.scene.fog = new THREE.Fog(0xd5edf6, 68, 145);
 
-    this.camera = new THREE.PerspectiveCamera(
-      48,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      200
-    );
+    this.camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 200);
 
     this.clock = new THREE.Clock();
     this.input = new Input();
     this.dialogue = new Dialogue();
     this.hud = new Hud();
-    this.paused = false; // true while the intro modal is open
+    this.paused = false; // true while a journal or map is open
     this._deathShown = false;
     this._deathCinematic = false;
     this._deathAngle = 0;
 
     // Adaptive quality tracking.
-    this._pixelRatio = Math.min(window.devicePixelRatio, 2);
+    this._pixelRatio = Math.min(window.devicePixelRatio, 1.6);
     this._fpsAccum = 0;
     this._fpsFrames = 0;
     this._downscaled = false;
@@ -93,7 +93,20 @@ export class Game {
       this.touch.mount();
     }
 
+    this.app = document.getElementById('app');
+    this.pin = document.getElementById('pin');
+    this.app.classList.toggle('touch', !!this.touch);
+    for (const id of ['dialogue', 'prompt'])
+      document.getElementById(id).onclick = () => {
+        this.input.tap();
+        this.canvas.focus({ preventScroll: true });
+      };
+    document.getElementById('attack').onpointerdown = (e) => {
+      e.preventDefault();
+      this.strike();
+    };
     this._bindZoom();
+    this._onResize();
     window.addEventListener('resize', () => this._onResize());
   }
 
@@ -102,13 +115,9 @@ export class Game {
       'wheel',
       (e) => {
         e.preventDefault();
-        this._zoomTarget = clamp(
-          this._zoomTarget + Math.sign(e.deltaY) * ZOOM_STEP,
-          ZOOM_MIN,
-          ZOOM_MAX
-        );
+        this._zoomTarget = clamp(this._zoomTarget + Math.sign(e.deltaY) * ZOOM_STEP, ZOOM_MIN, ZOOM_MAX);
       },
-      { passive: false }
+      { passive: false },
     );
 
     // Optional two-finger pinch on touch devices.
@@ -123,6 +132,8 @@ export class Game {
     });
     this.canvas.addEventListener('pointermove', (e) => {
       if (!this._pointers.has(e.pointerId)) return;
+      if (this._pointers.size === 1)
+        this._camYaw -= (e.clientX - this._pointers.get(e.pointerId).x) * ORBIT_SENS;
       this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this._pointers.size === 2) {
         const d = dist();
@@ -139,6 +150,7 @@ export class Game {
     // Right-button drag → horizontal camera orbit; suppress the context menu.
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
       if (e.button === 0) {
         if (this.paused) return;
         if (!this.player.alive) {
@@ -147,7 +159,7 @@ export class Game {
           return;
         }
         // Left click → melee attack (not during dialogue).
-        if (!this.dialogue.isOpen) this.player.attack();
+        this.strike();
         return;
       }
       if (e.button !== 2) return;
@@ -169,17 +181,53 @@ export class Game {
 
   _bindKeys() {
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyF' && !e.repeat) this.strike();
+      if (e.code === 'Escape' && !this.paused) this.dialogue.close();
       if (e.shiftKey && e.code === 'KeyC') this.collisionDebug.toggle();
     });
+  }
+
+  strike() {
+    if (this.paused || this.dialogue.isOpen || !this.player.alive) return;
+    const p = this.player.position,
+      e = this.enemy.position;
+    if (this.enemy.alive && e.distanceTo(p) < 3.2)
+      this.player.group.rotation.y = Math.atan2(e.x - p.x, e.z - p.z);
+    this.player.attack();
+  }
+
+  travel(x, z, index) {
+    if (index === 3) this.enemy.reset();
+    this._zoom = this._zoomTarget = 1;
+    this._camYaw = index === 3 ? 0.58 : index === 1 ? -0.32 : 0;
+    this.player.clearFace();
+    this.player.group.rotation.y = Math.PI;
+    this._shadowTimer = 0;
+    this.player.position.set(x, elevation(x, z), z);
+    this._updateCamera(true);
+    this.refreshUI();
+  }
+
+  refreshUI() {
+    const p = this.player.position;
+    updatePin(this.pin, p);
+    this.app.classList.toggle(
+      'roaming',
+      Math.hypot(p.x, p.z - 5) > 0.72 || Math.abs(this._camYaw) > 0.097 || Math.abs(this._zoom - 1) > 0.18,
+    );
+    document.querySelector('.farm-hud').classList.toggle('hidden', !this.farm.nearest(p, 4.9));
+    const inArena = p.z < -11.9 && Math.abs(p.x - 1) < 6;
+    document.getElementById('hud').classList.toggle('hidden', !inArena && this.player.health === 100);
+    const label = document.getElementById('foe-health');
+    const status = inArena ? (this.enemy.alive ? '守卫 ' + this.enemy.health : '挑战成功') : '';
+    if (label.textContent !== status) label.textContent = status;
+    this.hud.setEnergy(this.player.energy);
   }
 
   _buildWorld() {
     this.island = new Island(this.models);
     this.village = new Village(this.models);
-    this.decorations = new Decorations(this.models, {
-      boundaryRadius: this.island.boundaryRadius,
-    });
-    this.campfire = new Campfire(0, 0);
+    this.campfire = new Campfire(-12.5, 10.5);
     this.farm = new Farm();
     this.worldLife = new WorldLife();
     this.riverGarden = new RiverGarden();
@@ -187,27 +235,28 @@ export class Game {
     this.scene.add(
       this.island.group,
       this.village.group,
-      this.decorations.group,
       this.campfire.group,
       this.campfire.light,
       this.farm.group,
       this.worldLife.group,
       this.riverGarden.group,
-      this.storybookGarden.group
+      this.storybookGarden.group,
     );
     this.island.addLighting(this.scene);
 
     this.colliders = [
       ...this.island.colliders,
       ...this.village.colliders,
-      ...this.decorations.colliders,
+      ...this.riverGarden.colliders,
+      ...this.farm.colliders,
+      ...this.storybookGarden.colliders,
       this.campfire.collider,
     ];
     this.boundaryRadius = this.island.boundaryRadius;
 
-    // Meshes the camera should not see through (houses, trees).
-    this._occluders = [this.village.group, this.island.group];
-    this._ray = new THREE.Raycaster();
+    // Test only blocking trunks, canopies, and walls for camera occlusion.
+    this._occluders = [...this.village.occluders, ...this.storybookGarden.occluders];
+    this._ray = new THREE.Ray();
 
     this.player = new Player(this.models.hero || null);
     this.scene.add(this.player.group);
@@ -216,7 +265,7 @@ export class Game {
     this.world = { colliders: this.colliders, boundaryRadius: this.boundaryRadius };
 
     // Enemy behind the village; its collider blocks the player (updated each frame).
-    this.enemy = new Enemy(this.models.enemy || null, this.world, 0, -13);
+    this.enemy = new Enemy(this.models.enemy || null, this.world, 1, -16);
     this.scene.add(this.enemy.group);
     this.colliders.push(this.enemy.collider);
 
@@ -225,16 +274,14 @@ export class Game {
     this.scene.add(this.collisionDebug.group);
     this._bindKeys();
 
-    this.camera.position.copy(this.player.position).add(CAMERA_OFFSET);
-    this._lookTarget.copy(this.player.position);
-    this._lookTarget.y += 1;
-    this.camera.lookAt(this._lookTarget);
+    this._updateCamera(true);
   }
 
   _spawnNpcs() {
     this.npcs = NPCS.map((data) => {
       const npc = new Npc(data, this.models[data.model] || null);
       this.scene.add(npc.group);
+      this.colliders.push(bounds(data.position.x, data.position.z, 0.51, 0.51, 1.5));
       return npc;
     });
     this._activeNpc = null;
@@ -275,11 +322,17 @@ export class Game {
     const nearbyPlot = this.farm.nearest(this.player.position);
     const promptText = document.getElementById('prompt-text');
 
+    const p = this.player.position;
+    const home = HOMES.find((h) => Math.abs(h.x - p.x) < 1.29 && p.z >= h.z && p.z < h.z + 2.25);
     if (this.dialogue.isOpen) {
       if (this.input.state.interactJustPressed) this.dialogue.advance();
+    } else if (home) {
+      this.dialogue.showPrompt();
+      promptText.textContent = '进入 · ' + home.name;
+      if (this.input.state.interactJustPressed) this.portfolio.open(home.key);
     } else if (nearest) {
       this.dialogue.showPrompt();
-      if (promptText) promptText.textContent = '与村民交谈';
+      if (promptText) promptText.textContent = '与 ' + nearest.name.split(' · ').pop() + ' 交谈';
       if (this.input.state.interactJustPressed) {
         this.dialogue.open(nearest, nearest.getLines({ enemyAlive: this.enemy.alive }));
       }
@@ -312,8 +365,7 @@ export class Game {
         const fo = this._dialogueFraming(-preferred);
         const clearPref = this._clearance(fp.mid, fp.camPos);
         const clearOther = this._clearance(fo.mid, fo.camPos);
-        this._camSide =
-          Number.isFinite(clearPref) && clearOther > clearPref ? -preferred : preferred;
+        this._camSide = Number.isFinite(clearPref) && clearOther > clearPref ? -preferred : preferred;
       }
     } else if (!open && this._dialoguePrevOpen) {
       if (this._talkingNpc) this._talkingNpc.resetFacing();
@@ -348,12 +400,16 @@ export class Game {
     const dist = dir.length();
     dir.normalize();
     this._ray.set(mid, dir);
-    this._ray.far = dist;
-    const hits = this._ray.intersectObjects(this._occluders, true);
-    return hits.length ? hits[0].distance : Infinity;
+    const point = new THREE.Vector3();
+    let nearest = Infinity;
+    for (const { col } of this._occluders) {
+      if (this._ray.intersectBox(col, point) && point.distanceTo(mid) < dist)
+        nearest = Math.min(nearest, point.distanceTo(mid));
+    }
+    return nearest;
   }
 
-  _updateCamera() {
+  _updateCamera(snap = false) {
     // Ease the zoom multiplier, then scale the base offset by it.
     this._zoom += (this._zoomTarget - this._zoom) * ZOOM_LERP;
 
@@ -371,7 +427,7 @@ export class Game {
       camTarget = new THREE.Vector3(
         this.player.position.x + Math.sin(this._deathAngle) * r,
         this.player.position.y + 3,
-        this.player.position.z + Math.cos(this._deathAngle) * r
+        this.player.position.z + Math.cos(this._deathAngle) * r,
       );
       lookAt = this.player.position.clone();
       lookAt.y += 0.5;
@@ -389,29 +445,44 @@ export class Game {
       lookAt = mid;
       lerpRate = 0.1;
     } else {
+      // A steeper view keeps the nearest seedlings and the opponent above the hat.
+      const { x, z } = this.player.position;
+      const combat =
+        THREE.MathUtils.smoothstep(-z, 11, 12.9) * (1 - THREE.MathUtils.smoothstep(Math.abs(x - 1), 5, 7));
+      const crops = 1 - THREE.MathUtils.smoothstep(Math.hypot(x - 13.65, z + 1), 4.1, 7);
+      const closeView = Math.max(combat, crops);
       const offset = CAMERA_OFFSET.clone()
+        .lerp(new THREE.Vector3(0, 9.25, 5.78), closeView)
         .applyAxisAngle(Y_AXIS, this._camYaw)
         .multiplyScalar(this._zoom);
       const desired = this.player.position.clone().add(offset);
 
-      // Pull the camera in if an occluder sits between the player and the camera.
-      const dir = desired.clone().sub(head);
-      const dist = dir.length();
-      dir.normalize();
-      this._ray.set(head, dir);
-      this._ray.far = dist;
-      const hits = this._ray.intersectObjects(this._occluders, true);
       camTarget = desired;
-      if (hits.length > 0) {
-        const dd = Math.max(2.5, hits[0].distance - 0.5);
-        camTarget = head.clone().addScaledVector(dir, dd);
-      }
-      lookAt = head;
+      // Keep the hero in the lower third so roofs and the distant canopy stay in frame.
+      const aim = new THREE.Vector3(-0.44, 0, -6.3 + closeView * 4.34)
+        .multiplyScalar(this._zoom)
+        .applyAxisAngle(Y_AXIS, this._camYaw);
+      lookAt = this.player.position.clone().add(aim);
+      lookAt.y += 0.15 + closeView * 0.62;
+      const shift = new THREE.Vector3(-0.44, 0, 0)
+        .multiplyScalar(this._zoom)
+        .applyAxisAngle(Y_AXIS, this._camYaw);
+      camTarget.add(shift);
     }
-
-    this.camera.position.lerp(camTarget, lerpRate);
-    this._lookTarget.lerp(lookAt, lerpRate);
+    this.camera.position.lerp(camTarget, snap ? 1 : lerpRate);
+    this._lookTarget.lerp(lookAt, snap ? 1 : lerpRate);
     this.camera.lookAt(this._lookTarget);
+    this.island.sky.position.copy(this.camera.position);
+    const dir = this.camera.position.clone().sub(head);
+    const distance = dir.length();
+    this._ray.set(head, dir.normalize());
+    const hit = new THREE.Vector3();
+    for (const { node, col } of this._occluders) {
+      node.visible = !(
+        col.containsPoint(this.camera.position) ||
+        (this._ray.intersectBox(col, hit) && hit.distanceTo(head) < distance)
+      );
+    }
   }
 
   _adaptiveQuality(dt) {
@@ -431,6 +502,7 @@ export class Game {
 
   _onResize() {
     this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.fov = 35 + Math.max(0, 1.76 - this.camera.aspect) * 12.5;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
@@ -443,29 +515,42 @@ export class Game {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     this.input.update();
 
-    if (!this.paused) this._updateInteraction();
+    if (this.paused || this._deathShown) return;
+    if (this.player.alive) this._updateInteraction();
+    if (this.paused) return;
 
-    // Zero movement while paused (intro) or during a dialogue.
-    const move =
-      this.paused || this.dialogue.isOpen ? new THREE.Vector3() : this._cameraRelativeMove();
+    // Dialogue locks walking and turns both characters toward each other.
+    const move = this.paused || this.dialogue.isOpen ? new THREE.Vector3() : this._cameraRelativeMove();
     this.player.update(dt, move, this.world);
 
+    const pos = this.player.position;
+    pos.y = elevation(pos.x, pos.z);
+    this.riverGarden.update(dt);
     for (const npc of this.npcs) npc.update(dt);
     this.campfire.update(dt);
     this.farm.update(dt);
     this.worldLife.update(dt);
-    this.enemy.update(dt, this.player);
+    if (!this.dialogue.isOpen) this.enemy.update(dt, this.player);
+    if (this.player.alive && pos.distanceTo(this.campfire.group.position) < 2.65) {
+      this.player.health = 100;
+    }
 
     if (!this.paused) {
       this._resolveCombat();
       this._handleDeath();
     }
-    this.hud.setEnergy(this.player.energy);
+    this.refreshUI();
     this.collisionDebug.update();
 
     this._updateCamera();
     this._adaptiveQuality(dt);
 
+    // Stationary roofs and foliage only need fresh shadows after the view changes.
+    this._shadowTimer -= dt;
+    if (this._shadowTimer <= 0) {
+      this.renderer.shadowMap.needsUpdate = true;
+      this._shadowTimer = this.player.moving || this._orbiting || this.player._oneShot ? 0.048 : 0.24;
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -475,7 +560,7 @@ export class Game {
     const to = new THREE.Vector3(
       this.enemy.position.x - this.player.position.x,
       0,
-      this.enemy.position.z - this.player.position.z
+      this.enemy.position.z - this.player.position.z,
     );
     const dist = to.length();
     if (dist > MELEE_RANGE) return;
@@ -483,7 +568,7 @@ export class Game {
     const forward = new THREE.Vector3(
       Math.sin(this.player.group.rotation.y),
       0,
-      Math.cos(this.player.group.rotation.y)
+      Math.cos(this.player.group.rotation.y),
     );
     if (forward.dot(to) < 0.3) return; // enemy not in front
     this.enemy.takeDamage(PLAYER_DMG);
@@ -494,6 +579,8 @@ export class Game {
     // On death, enter the cinematic (camera orbits the body) — no overlay yet.
     if (!this.player.alive && !this._deathCinematic && !this._deathShown) {
       this._deathCinematic = true;
+      this.dialogue.hidePrompt();
+      setTimeout(() => this._showDeathOverlay(), 1050);
       const dx = this.camera.position.x - this.player.position.x;
       const dz = this.camera.position.z - this.player.position.z;
       this._deathAngle = Math.atan2(dx, dz);
@@ -501,12 +588,16 @@ export class Game {
   }
 
   _showDeathOverlay() {
+    if (this.player.alive || this._deathShown) return;
     this._deathShown = true;
     this.hud.showDeath(() => {
       this.player.respawn();
       this.enemy.reset();
       this._deathShown = false;
       this._deathCinematic = false;
+      this.input.reset();
+      this.travel(0, 5, 0);
+      this.canvas.focus({ preventScroll: true });
     });
   }
 }
