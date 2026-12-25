@@ -1,3 +1,4 @@
+import { CanvasRenderer } from './CanvasRenderer.js';
 import { updatePin } from '../ui/Map.js';
 import * as THREE from 'three';
 import { Input } from './Input.js';
@@ -39,7 +40,10 @@ export class Game {
       this.canvas.focus({ preventScroll: true });
     });
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    this.renderer = context
+      ? new THREE.WebGLRenderer({ canvas, context, antialias: true })
+      : new CanvasRenderer(canvas, this);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
@@ -418,7 +422,7 @@ export class Game {
 
     let camTarget;
     let lookAt;
-    let lerpRate = CAMERA_LERP;
+    let lerpRate = this.renderer.software ? 0.76 : CAMERA_LERP;
 
     if (this._deathCinematic) {
       // Slowly orbit the fallen player, looking at the body.
@@ -443,7 +447,7 @@ export class Game {
         camTarget = camPos;
       }
       lookAt = mid;
-      lerpRate = 0.1;
+      lerpRate = this.renderer.software ? 0.68 : 0.1;
     } else {
       // A steeper view keeps the nearest seedlings and the opponent above the hat.
       const { x, z } = this.player.position;
@@ -512,7 +516,9 @@ export class Game {
   }
 
   _frame() {
-    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const elapsed = Math.min(this.clock.getDelta(), this.renderer.software ? 0.2 : 0.05);
+    const steps = Math.max(1, Math.ceil(elapsed / 0.05));
+    const dt = elapsed / steps;
     this.input.update();
 
     if (this.paused || this._deathShown) return;
@@ -521,23 +527,25 @@ export class Game {
 
     // Dialogue locks walking and turns both characters toward each other.
     const move = this.paused || this.dialogue.isOpen ? new THREE.Vector3() : this._cameraRelativeMove();
-    this.player.update(dt, move, this.world);
+    for (let step = 0; step < steps; step++) {
+      this.player.update(dt, move, this.world);
 
-    const pos = this.player.position;
-    pos.y = elevation(pos.x, pos.z);
-    this.riverGarden.update(dt);
-    for (const npc of this.npcs) npc.update(dt);
-    this.campfire.update(dt);
-    this.farm.update(dt);
-    this.worldLife.update(dt);
-    if (!this.dialogue.isOpen) this.enemy.update(dt, this.player);
-    if (this.player.alive && pos.distanceTo(this.campfire.group.position) < 2.65) {
-      this.player.health = 100;
-    }
+      const pos = this.player.position;
+      pos.y = elevation(pos.x, pos.z);
+      this.riverGarden.update(dt);
+      for (const npc of this.npcs) npc.update(dt);
+      this.campfire.update(dt);
+      this.farm.update(dt);
+      this.worldLife.update(dt);
+      if (!this.dialogue.isOpen) this.enemy.update(dt, this.player);
+      if (this.player.alive && pos.distanceTo(this.campfire.group.position) < 2.65) {
+        this.player.health = 100;
+      }
 
-    if (!this.paused) {
-      this._resolveCombat();
-      this._handleDeath();
+      if (!this.paused) {
+        this._resolveCombat();
+        this._handleDeath();
+      }
     }
     this.refreshUI();
     this.collisionDebug.update();
@@ -546,7 +554,7 @@ export class Game {
     this._adaptiveQuality(dt);
 
     // Stationary roofs and foliage only need fresh shadows after the view changes.
-    this._shadowTimer -= dt;
+    this._shadowTimer -= elapsed;
     if (this._shadowTimer <= 0) {
       this.renderer.shadowMap.needsUpdate = true;
       this._shadowTimer = this.player.moving || this._orbiting || this.player._oneShot ? 0.048 : 0.24;
